@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Tienda cristiana Majashaba. Totebags, cuadros, hoodies y camisas con mensajes de fe y diseños personalizados en Colombia.">
+  <base href="../">
+  <title>Productos · Majashaba</title>
+  <link rel="icon" href="imagenes/marca.svg">
+  <link rel="stylesheet" href="css/estilos.css">
+  <script src="js/contenido.js" defer></script>
+  <script src="js/municipios.js" defer></script>
+  <script src="js/envios.js" defer></script>
+  <script src="js/compra.js" defer></script>
+  <script src="js/tienda.js" defer></script>
+</head>
+<body data-pagina="productos">
+  <a href="#principal" class="salto">Saltar al contenido</a>
+  <div class="hoja">
+    <div class="rotulo" aria-hidden="true">
+      <span id="titulo-lamina">Inicio</span><span>ECOMMERCE · WIREFRAME</span>
+    </div>
+    <div class="ventana">
+      <div class="barra" aria-hidden="true">
+        <span class="puntos"><i></i><i></i><i></i></span>
+        <span id="ruta-lamina">/</span><span>Vista previa</span>
+      </div>
+      <header>
+        <a class="marca" href="#/" aria-label="Majashaba, inicio">
+          <img src="imagenes/majashaba.png" alt="MAJASHABA" width="780" height="104">
+        </a>
+        <nav aria-label="Navegación principal">
+          <a href="#/">Inicio</a>
+          <a href="productos/" data-catalogo>Productos</a>
+          <a href="#/ayuda">Ayuda</a>
+        </nav>
+        <a class="boton carrito" href="#/carrito">
+          <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.8 7.5h14.4L20.5 21h-17zM8.4 9.25V6a3.6 3.6 0 0 1 7.2 0v3.25"/></svg>
+          Carrito <span id="cuenta" aria-live="polite" aria-atomic="true">(0)</span>
+        </a>
+      </header>
+      <main id="principal" tabindex="-1">
+        <noscript>Activa JavaScript para recorrer la tienda y probar el carrito.</noscript>
+      </main>
+      <footer>
+        <div>
+          <p class="firma">Majashaba <span>·</span> Jeremías 29:11</p>
+          <p class="suave canales"><a data-red="whatsapp">WhatsApp</a><a data-red="instagram">Instagram</a></p>
+        </div>
+        <nav aria-label="Enlaces de ayuda">
+          <a href="#/ayuda/envios">Envíos</a>
+          <a href="#/ayuda/cambios">Cambios y devoluciones</a>
+          <a href="#/ayuda/privacidad">Privacidad</a>
+          <a href="#/ayuda/terminos">Términos de compra</a>
+          <a href="#/ayuda/contacto">Contacto y pedido</a>
+        </nav>
+      </footer>
+    </div>
+  </div>
+  <div class="sr" id="anuncio" role="status"></div>
+
+  <template id="catalogo">
+    <h1>Nuestros productos</h1>
+    <div id="lista"></div>
+  </template>
+
+  <template id="tarjeta-producto">
+    <article>
+      <a class="foto"></a>
+      <h2>Producto</h2>
+      <p class="pequeno suave"></p>
+      <p class="precio"></p>
+      <a class="boton">Ver producto</a>
+    </article>
+  </template>
+
+</body>
+</html>

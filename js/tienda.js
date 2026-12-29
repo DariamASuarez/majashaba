@@ -5,11 +5,17 @@
   const principal = $('#principal');
   const opciones = new URLSearchParams(location.search);
   const ejemplo = opciones.has('ejemplo');
+  const esCatalogo = document.body.dataset.pagina === 'productos';
+  // La página de la tienda tiene su propia URL y una base común con Inicio.
+  const local = location.protocol === 'file:';
+  const rutaInicio = (local ? 'index.html' : './') + location.search;
+  const rutaTienda = (local ? 'productos/index.html' : 'productos/') + location.search;
   const lamina = opciones.has('marco') && !opciones.has('tienda');
   document.body.classList.toggle('lamina', lamina);
 
   const { productos } = tienda;
-  const compra = crearCompra(ejemplo, location.pathname);
+  const claveSesion = new URL('index.html', document.baseURI).pathname;
+  const compra = crearCompra(ejemplo, claveSesion);
   const { almacen, porId, datosPrueba, estados, conTexto } = compra;
   const navegacion = document.querySelectorAll('header nav a, .carrito');
   const cuenta = $('#cuenta');
@@ -52,8 +58,11 @@
     const img = nodo('img');
     img.alt = recurso.alt;
     if (recurso.id) img.dataset.producto = recurso.id;
-    if (caja.id === 'portada' || caja.id === 'principal-foto') img.fetchPriority = 'high';
-    if (caja.id === 'taller') img.loading = 'lazy';
+    if (caja.id === 'principal-foto') img.fetchPriority = 'high';
+    if (caja.id === 'taller' || caja.closest('.destacado')) {
+      img.loading = 'lazy';
+      img.decoding = 'async';
+    }
     const original = recurso.imagen || recurso.src;
     const versionLigera = previa && recurso.miniatura;
     img.addEventListener('error', () => {
@@ -70,6 +79,13 @@
       el.rel = 'noopener noreferrer';
     });
   }
+  function prepararRutas(raiz) {
+    raiz.querySelectorAll('a[data-catalogo]').forEach(a => { a.href = rutaTienda; });
+    if (esCatalogo) {
+      raiz.querySelectorAll('a[href^="#/"]').forEach(a => { a.href = rutaInicio + a.hash; });
+    }
+  }
+  prepararRutas(document);
   prepararRedes($('footer'));
   function plantilla(id, titulo, ruta, descripcion) {
     document.title = titulo + ' · ' + tienda.marca;
@@ -79,14 +95,17 @@
     const vista = document.getElementById(id).content.cloneNode(true);
     vista.querySelectorAll('[data-campo]').forEach(el => { el.textContent = tienda[el.dataset.campo]; });
     prepararRedes(vista);
+    prepararRutas(vista);
+    principal.classList.toggle('en-inicio', id === 'inicio');
     principal.replaceChildren(vista);
     marcarNavegacion(id);
     actualizarCuenta();
   }
   function marcarNavegacion(id) {
-    const actual = id === 'producto' || location.hash === '#/productos' ? 'productos' : id === 'inicio' ? '' : id;
+    const actual = id === 'inicio' ? '' : id;
     navegacion.forEach(a => {
-      if (a.hash === '#/' + actual) a.setAttribute('aria-current', 'page');
+      const activo = a.hasAttribute('data-catalogo') ? id === 'producto' || esCatalogo : a.hash === '#/' + actual;
+      if (activo) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
   }
@@ -103,22 +122,61 @@
   }
 
   function inicio() {
-    // Inicio y Productos comparten portada, tarjetas e imágenes.
-    if ($('#lista', principal)) {
-      marcarNavegacion('inicio');
-      return;
-    }
+    if ($('#destacados', principal)) return;
     plantilla('inicio', 'Inicio', '/', tienda.oferta);
-    foto($('#portada'), tienda.portada);
+    prepararPelicula();
+    const compraRapida = $('#compra-rapida');
+    $('.cerrar', compraRapida).onclick = () => compraRapida.close();
+    const destacados = productos.map(p => {
+      const tarjeta = componente('destacado');
+      $('.material', tarjeta).textContent = p.material || p.breve;
+      $('h3', tarjeta).textContent = p.nombre;
+      $('.precio', tarjeta).textContent = (p.precioDesde ? 'Desde ' : '') + importe(p.precio) + ' COP';
+      $('.resena', tarjeta).textContent = p.beneficio;
+      const detalles = $('.enlace', tarjeta);
+      detalles.href = '#/producto-' + p.id;
+      detalles.setAttribute('aria-label', 'Ver detalles de ' + p.nombre);
+      const comprar = $('.boton', tarjeta);
+      comprar.setAttribute('aria-label', 'Comprar ' + p.nombre);
+      comprar.onclick = () => {
+        $('#titulo-compra').textContent = p.nombre;
+        $('#formulario-rapido').replaceChildren($('#opciones-compra').content.cloneNode(true));
+        configurarCompra(p);
+        compraRapida.showModal();
+      };
+      galeria(p, $('.galeria', tarjeta), true);
+      return tarjeta;
+    });
+    $('#destacados').replaceChildren(...destacados);
+  }
+  function prepararPelicula() {
+    const ventana = $('#pelicula');
+    const video = $('video', ventana);
+    const error = $('.error-video', ventana);
+    $('#ver-video').onclick = async () => {
+      ventana.showModal();
+      if (!video.src) video.src = $('a', error).href;
+      try { await video.play(); }
+      catch { if (video.error) error.hidden = false; }
+    };
+    $('.cerrar', ventana).onclick = () => ventana.close();
+    ventana.onclose = () => {
+      video.pause();
+      video.currentTime = 0;
+    };
+    video.onerror = () => { error.hidden = false; };
+  }
+  function catalogo() {
+    plantilla('catalogo', 'Productos', '/productos/', 'Explora las prendas, cuadros y bolsos personalizados de Majashaba.');
     const tarjetas = productos.map(p => {
       const item = componente('tarjeta-producto');
       const imagen = $('.foto', item);
       const ver = $('.boton', item);
-      imagen.href = ver.href = '#/producto-' + p.id;
+      imagen.href = ver.href = rutaInicio + '#/producto-' + p.id;
       imagen.setAttribute('aria-label', 'Abrir ' + p.nombre);
       ver.setAttribute('aria-label', 'Ver producto · ' + p.nombre);
       foto(imagen, p, true);
-      $('h3', item).textContent = p.nombre;
+      $('h2', item).textContent = p.nombre;
       $('.suave', item).textContent = p.breve;
       $('.precio', item).textContent = (p.precioDesde ? 'Desde ' : '') + importe(p.precio);
       return item;
@@ -145,11 +203,13 @@
     menos.setAttribute('aria-disabled', String(cantidad === 1));
     return caja;
   }
-  function galeria(p) {
-    const imagen = $('#principal-foto');
-    const miniaturas = $('.miniaturas');
+  function galeria(p, raiz, previa = false) {
+    const imagen = $('.vista-grande, #principal-foto', raiz);
+    const miniaturas = $('.miniaturas', raiz);
     const vistas = ['Vista completa', ...p.vistas];
-    foto(imagen, p);
+    let actual = 0;
+    raiz.setAttribute('aria-label', 'Galería de ' + p.nombre);
+    foto(imagen, p, previa);
     function vista(caja, indice) {
       const nombre = vistas[indice];
       const img = $('img', caja);
@@ -157,17 +217,50 @@
       img.dataset.vista = indice;
       img.alt = indice === 0 ? p.alt : nombre + ' · ' + p.nombre;
     }
+    function elegir(indice) {
+      actual = (indice + vistas.length) % vistas.length;
+      // Reserva el original para cuando el visitante amplíe un detalle.
+      const img = $('img', imagen);
+      if (previa && actual && img && img.getAttribute('src') === p.miniatura) img.src = p.imagen;
+      vista(imagen, actual);
+      [...miniaturas.children].forEach((el, i) => el.setAttribute('aria-pressed', String(i === actual)));
+    }
     vistas.forEach((nombre, i) => {
       const mini = boton('', 'foto', () => {
-        vista(imagen, i);
-        for (const el of miniaturas.children) el.setAttribute('aria-pressed', String(el === mini));
+        elegir(i);
+        // WebKit no siempre enfoca el botón pulsado antes de usar las flechas.
+        mini.focus({ preventScroll: true });
       });
       mini.setAttribute('aria-label', 'Mostrar ' + nombre.toLowerCase());
-      mini.setAttribute('aria-pressed', String(i === 0));
-      foto(mini, p);
-      vista(mini, i);
       miniaturas.append(mini);
+      foto(mini, p, previa);
+      vista(mini, i);
     });
+    elegir(0);
+    for (const [selector, paso] of [['.anterior', -1], ['.siguiente', 1]]) {
+      const flecha = $(selector, raiz);
+      flecha?.addEventListener('click', () => {
+        elegir(actual + paso);
+        flecha.focus({ preventScroll: true });
+      });
+    }
+    raiz.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      elegir(actual + (e.key === 'ArrowLeft' ? -1 : 1));
+      if (miniaturas.contains(e.target)) miniaturas.children[actual].focus({ preventScroll: true });
+    });
+    let inicioGesto;
+    imagen.addEventListener('touchstart', e => {
+      inicioGesto = e.touches.length === 1 ? e.touches[0] : null;
+    }, { passive: true });
+    imagen.addEventListener('touchend', e => {
+      if (!inicioGesto) return;
+      const dx = e.changedTouches[0].clientX - inicioGesto.clientX;
+      const dy = e.changedTouches[0].clientY - inicioGesto.clientY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > 1.5 * Math.abs(dy)) elegir(actual + (dx < 0 ? 1 : -1));
+      inicioGesto = null;
+    }, { passive: true });
   }
 
   function producto(p, edicion) {
@@ -179,8 +272,13 @@
     for (const campo of ['beneficio', 'anticipacion', 'descripcion', 'uso']) {
       $('#' + campo).textContent = p[campo];
     }
-    galeria(p);
+    galeria(p, $('.galeria'));
+    $('.envio-ficha').before($('#opciones-compra').content.cloneNode(true));
+    configurarCompra(p, edicion);
+  }
+  function configurarCompra(p, edicion) {
     const form = $('#preferencias');
+    const precio = $('#precio, #precio-rapido', form.closest('.ficha'));
     const campos = [...(p.opciones || [])];
     if (p.prenda) campos.push({nombre:'talla', etiqueta:'Talla', pista:'Tu talla'}, {nombre:'color', etiqueta:'Color', pista:'Color deseado'});
     $('#opciones').hidden = campos.length === 0;
@@ -212,7 +310,7 @@
     }
     function actualizarPrecio() {
       const capota = form.elements.capota?.value === 'Con capota';
-      $('#precio').textContent = (capota ? 'Desde ' : '') + importe(p.precio) + ' COP';
+      precio.textContent = (capota ? 'Desde ' : '') + importe(p.precio) + ' COP';
       $('#nota-opciones').textContent = capota ? 'La capota tiene un costo adicional por cotizar. Confirma la talla y el color por WhatsApp.' :
         p.prenda ? 'Confirma la talla, el color y la tipografía por WhatsApp antes de comprar.' :
         'Si prefieres el diseño de la foto, deja el campo en blanco.';
@@ -229,6 +327,7 @@
         if (valor.trim()) preferencias[campo] = valor.trim();
       }
       compra.guardarLinea({ id: p.id, preferencias, cantidad }, edicion);
+      form.closest('dialog')?.close();
       location.hash = '/carrito';
     };
   }
@@ -502,7 +601,20 @@
   }
 
   function navegar(inicial = false) {
+    if (esCatalogo) {
+      catalogo();
+      return;
+    }
     const [ruta, seccion, ref] = location.hash.slice(2).split('/');
+    if (ruta === 'productos') {
+      // Compatibilidad con enlaces compartidos antes de separar la tienda.
+      const redirigir = () => {
+        if (location.hash.split('/')[1] === 'productos') location.replace(rutaTienda);
+      };
+      if (inicial) document.fonts.ready.then(redirigir);
+      else redirigir();
+      return;
+    }
     const ficha = /^producto-([1-9]\d*)$/.exec(ruta);
     const requiereCarrito = ruta === 'datos' || ruta === 'pago';
     let foco;
@@ -524,13 +636,10 @@
     else if (ruta === 'pago') pago();
     else if (ruta === 'pedido') foco = pedido(seccion);
     else if (ruta === 'ayuda') foco = ayuda(seccion, '', ref);
-    else {
-      inicio();
-      if (ruta === 'productos') foco = $('#productos');
-    }
+    else inicio();
     if (foco) {
       foco.focus({ preventScroll: true });
-      foco.scrollIntoView({ block: ruta === 'productos' ? 'start' : 'center' });
+      foco.scrollIntoView({ block: 'center' });
     } else {
       if (!inicial) principal.focus({ preventScroll: true });
       window.scrollTo(0, 0);
@@ -547,6 +656,16 @@
     } else if (a.hash === location.hash) {
       e.preventDefault();
       navegar();
+    }
+  });
+  // Si se restaura un documento desde la caché del historial, refresca la sesión.
+  window.addEventListener('pageshow', e => {
+    if (!e.persisted || ejemplo) return;
+    const actual = crearCompra(false, claveSesion).almacen;
+    if (actual.revision !== almacen.revision || actual.pedidos.length !== almacen.pedidos.length) {
+      Object.assign(almacen, actual);
+      actualizarCuenta();
+      if (!esCatalogo && !$('#destacados')) navegar(true);
     }
   });
   window.addEventListener('hashchange', () => navegar());

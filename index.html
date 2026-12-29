@@ -8,6 +8,7 @@
   <title>Majashaba · Tienda cristiana</title>
   <link rel="icon" href="imagenes/marca.svg">
   <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/inicio.css">
   <script src="js/contenido.js" defer></script>
   <script src="js/municipios.js" defer></script>
   <script src="js/envios.js" defer></script>
@@ -31,7 +32,7 @@
         </a>
         <nav aria-label="Navegación principal">
           <a href="#/">Inicio</a>
-          <a href="#/productos">Productos</a>
+          <a href="productos/" data-catalogo>Productos</a>
           <a href="#/ayuda">Ayuda</a>
         </nav>
         <a class="boton carrito" href="#/carrito">
@@ -61,49 +62,117 @@
 
   <!-- Cada ruta activa una sola plantilla dentro de main. -->
   <template id="inicio">
-    <section class="dos bienvenida">
-      <div class="pila">
-        <p class="lema"><span data-campo="lema"></span><span data-campo="cita"></span></p>
-        <h1><span data-campo="propuesta">Majashaba</span> <em data-campo="caligrafia"></em></h1>
-        <p class="oferta" data-campo="oferta"></p>
-        <a href="#/productos" class="boton principal">Ver los productos
+    <section class="bienvenida" aria-labelledby="mensaje">
+      <picture id="portada">
+        <source media="(max-width: 43em)" srcset="imagenes/portada-movil.webp">
+        <img src="imagenes/portada.webp" alt="Biblia abierta sobre lino, con una cruz dorada y rosas" fetchpriority="high">
+      </picture>
+      <div class="ancho">
+        <div class="presentacion">
+          <p class="lema"><span data-campo="lema"></span><span data-campo="cita"></span></p>
+          <h1 id="mensaje"><span data-campo="propuesta">Majashaba</span> <em data-campo="caligrafia"></em></h1>
+          <p class="oferta" data-campo="oferta"></p>
+          <div class="acciones-portada">
+            <a href="productos/" data-catalogo class="boton principal">Ver la tienda
+              <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h18m-7-7 7 7-7 7"/></svg>
+            </a>
+            <button type="button" id="ver-video" aria-haspopup="dialog">
+              <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="none" stroke="currentColor"/><path fill="currentColor" d="M17 13.5 27 20l-10 6.5Z"/></svg>
+              Ver video
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="ancho coleccion" aria-labelledby="titulo-coleccion">
+      <div class="encabezado-coleccion">
+        <h2 id="titulo-coleccion">Nuestra colección</h2>
+        <a href="productos/" data-catalogo>Ver todos los productos
           <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h18m-7-7 7 7-7 7"/></svg>
         </a>
       </div>
-      <div class="foto" id="portada"></div>
+      <div id="destacados"></div>
     </section>
-    <section class="catalogo" aria-labelledby="productos">
-      <h2 id="productos" tabindex="-1">Nuestros productos</h2>
-      <div id="lista"></div>
-    </section>
-    <div class="servicios">
-      <section>
-        <h3><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 18V5h13v13H8m-3 0H1.5m13-9H19l3.5 4v5H21m-3.5 0h-3m2.5-5h5"/><circle cx="6.5" cy="18" r="2.25"/><circle cx="19" cy="18" r="2.25"/></svg>Entrega</h3>
-        <p class="pequeno suave" data-campo="entrega"></p>
-        <a href="#/ayuda/envios">Consultar envíos</a>
-      </section>
-      <section>
-        <h3><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="1.5"/><path d="M2 10h20M6 15h4"/></svg>Medios de pago</h3>
-        <p class="pequeno suave" data-campo="medios"></p>
-        <a href="#/ayuda/terminos">Consultar condiciones</a>
-      </section>
-      <section>
-        <h3><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-12.5 8.3L3 21l1.2-5A9 9 0 1 1 21 12Z"/><path d="M8 10h8m-8 4h5"/></svg>Cambios y atención</h3>
-        <p class="pequeno suave" data-campo="cambios"></p>
-        <a href="#/ayuda/cambios">Consultar política</a>
-      </section>
+    <div class="ancho">
+      <div class="servicios">
+        <section>
+          <h3><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 18V5h13v13H8m-3 0H1.5m13-9H19l3.5 4v5H21m-3.5 0h-3m2.5-5h5"/><circle cx="6.5" cy="18" r="2.25"/><circle cx="19" cy="18" r="2.25"/></svg>Entrega</h3>
+          <p class="pequeno suave" data-campo="entrega"></p>
+          <a href="#/ayuda/envios">Consultar envíos</a>
+        </section>
+        <section>
+          <h3><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="1.5"/><path d="M2 10h20M6 15h4"/></svg>Medios de pago</h3>
+          <p class="pequeno suave" data-campo="medios"></p>
+          <a href="#/ayuda/terminos">Consultar condiciones</a>
+        </section>
+        <section>
+          <h3><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-12.5 8.3L3 21l1.2-5A9 9 0 1 1 21 12Z"/><path d="M8 10h8m-8 4h5"/></svg>Cambios y atención</h3>
+          <p class="pequeno suave" data-campo="cambios"></p>
+          <a href="#/ayuda/cambios">Consultar política</a>
+        </section>
+      </div>
     </div>
+    <dialog id="pelicula" aria-labelledby="titulo-pelicula">
+      <div class="fila">
+        <h2 id="titulo-pelicula">Lleva tu fe contigo</h2>
+        <button type="button" class="cerrar" aria-label="Cerrar video">×</button>
+      </div>
+      <video controls playsinline preload="none" aria-label="Video sin sonido de la colección de Majashaba" aria-describedby="sinopsis"></video>
+      <p class="sr" id="sinopsis">Las páginas de una Biblia se mueven con el viento. Después aparecen la totebag pintada a mano, el cuadro, el hoodie y la camisa de la colección.</p>
+      <p class="error-video" hidden>Este navegador no pudo reproducir el video. <a href="imagenes/coleccion.mp4">Abrir el video MP4</a></p>
+    </dialog>
+    <dialog id="compra-rapida" aria-labelledby="titulo-compra">
+      <div class="fila">
+        <h2 id="titulo-compra"></h2>
+        <button type="button" class="cerrar" aria-label="Cerrar compra">×</button>
+      </div>
+      <div class="pila ficha">
+        <p id="precio-rapido" aria-live="polite"></p>
+        <div id="formulario-rapido"></div>
+        <p class="pequeno suave" data-campo="costo"></p>
+      </div>
+    </dialog>
   </template>
 
-  <!-- Componentes repetidos. El JavaScript solo rellena las copias. -->
-  <template id="tarjeta-producto">
-    <article>
-      <a class="foto"></a>
-      <h3>Producto</h3>
-      <p class="pequeno suave"></p>
-      <p class="precio"></p>
-      <a class="boton">Ver producto</a>
+  <template id="destacado">
+    <article class="destacado">
+      <div class="galeria" role="group">
+        <div class="visual">
+          <div class="foto vista-grande" aria-live="polite"></div>
+          <button type="button" class="anterior" aria-label="Vista anterior">
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+          </button>
+          <button type="button" class="siguiente" aria-label="Vista siguiente">
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+        <div class="miniaturas"></div>
+      </div>
+      <div class="relato">
+        <p class="material"></p>
+        <h3></h3>
+        <p class="precio"></p>
+        <p class="resena"></p>
+        <div class="acciones">
+          <button type="button" class="boton principal" aria-haspopup="dialog">
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l1 14H3L4 7Zm4 2V6a4 4 0 0 1 8 0v3"/></svg>
+            Comprar
+          </button>
+          <a class="enlace">Ver detalles</a>
+        </div>
+      </div>
     </article>
+  </template>
+
+
+  <template id="opciones-compra">
+    <form id="preferencias" class="pila" autocomplete="off">
+      <div id="opciones"></div>
+      <label>Diseño o frase <input type="text" name="idea" maxlength="140" aria-describedby="nota-opciones"></label>
+      <p class="pequeno suave" id="nota-opciones"></p>
+    </form>
+    <div id="cantidad">Cantidad</div>
+    <button type="submit" form="preferencias" class="boton principal" id="agregar">Añadir al carrito</button>
   </template>
 
   <template id="selector-cantidad">
@@ -127,7 +196,7 @@
 
   <template id="producto">
     <nav class="migas" aria-label="Ruta">
-      <a href="#/">Inicio</a> / <span id="actual" aria-current="page"></span>
+      <a href="#/">Inicio</a> / <a href="productos/" data-catalogo>Productos</a> / <span id="actual" aria-current="page"></span>
     </nav>
     <div class="dos desigual">
       <section class="galeria" aria-label="Fotografías del producto">
@@ -142,13 +211,7 @@
         <p id="beneficio"></p>
         <p id="precio" aria-live="polite"></p>
         <p id="anticipacion" class="pequeno suave"></p>
-        <form id="preferencias" class="pila" autocomplete="off">
-          <div id="opciones"></div>
-          <label>Diseño o frase <input type="text" name="idea" maxlength="140" aria-describedby="nota-opciones"></label>
-          <p class="pequeno suave" id="nota-opciones"></p>
-        </form>
-        <div id="cantidad">Cantidad</div>
-        <button type="submit" form="preferencias" class="boton principal" id="agregar">Añadir al carrito</button>
+        <!-- El formulario de compra se comparte con los recuadros de Inicio. -->
         <div class="envio-ficha pequeno">
           <p data-campo="costo"></p>
           <p data-campo="plazo"></p>
@@ -169,7 +232,7 @@
     <div class="dos desigual">
       <div>
         <div id="lineas"></div>
-        <a href="#/productos" class="boton">Seguir comprando</a>
+        <a href="productos/" data-catalogo class="boton">Seguir comprando</a>
       </div>
       <aside class="pila" aria-label="Resumen del carrito">
         <div class="panel resumen pila"></div>
@@ -252,7 +315,7 @@
       <section id="detalle" class="panel pila"></section>
       <div class="acciones">
         <a id="accion-pedido" class="boton principal" href="#/ayuda/pedido">Consultar mi pedido</a>
-        <a class="boton" href="#/">Volver a la tienda</a>
+        <a class="boton" href="productos/" data-catalogo>Volver a la tienda</a>
       </div>
       <a href="#/ayuda/contacto" class="enlace">Necesito ayuda con mi pedido</a>
     </div>

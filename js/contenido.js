@@ -7,8 +7,7 @@ const tienda = {
   cita: 'Jeremías 29:11',
   propuesta: 'Lleva tu fe',
   caligrafia: 'contigo',
-  oferta: 'Creamos ilustraciones y letras a mano para que compartas el mensaje de Jesús en tus prendas, bolsos y cuadros.',
-  portada: { src: 'imagenes/biblia.jpg', alt: 'Rosas sobre las páginas de una Biblia abierta' },
+  oferta: 'Ilustraciones y letras hechas a mano para compartir el mensaje de Jesús en tu día a día.',
   taller: { src: 'imagenes/taller.jpg', alt: 'Una diseñadora dibuja en una mesa de trabajo junto a la ventana' },
   moneda: 'COP',
   idioma: 'es-CO',
@@ -34,7 +33,7 @@ const tienda = {
   productos: [
     {
       id: 1, nombre: 'Totebag', precio: 35000,
-      breve: 'Pintada a mano en lienzo claro',
+      breve: 'Pintada a mano en lienzo claro', material: 'Lienzo · 39 × 39 cm',
       beneficio: 'Elige una frase, un versículo o un dibujo. Diseñamos tu bolsa desde cero y la pintamos a mano con pintura textil.',
       descripcion: 'Una bolsa de lienzo claro de 39 × 39 cm para llevar libros y objetos de uso diario. Soporta hasta 5 kg e incluye una etiqueta de Majashaba.',
       uso: 'Usamos pintura textil para conservar el color del diseño. Evita la lavadora y plancha la tela por el revés.',
@@ -46,7 +45,7 @@ const tienda = {
     },
     {
       id: 2, nombre: 'Cuadro', precio: 25000,
-      breve: 'Marco en blanco, negro o dorado',
+      breve: 'Marco en blanco, negro o dorado', material: 'Ilustración · 25 × 20 cm',
       beneficio: 'Decora tu hogar o regala un cuadro con una imagen o un mensaje que tenga un significado especial para ti.',
       descripcion: 'Creamos el diseño que imaginas para tu espacio. Puedes elegir un marco blanco, negro o dorado.',
       uso: 'Mide 25 cm de largo por 20 cm de ancho. La impresión en papel propalcote permite apreciar los detalles y el color de la ilustración.',
@@ -59,7 +58,7 @@ const tienda = {
     },
     {
       id: 3, nombre: 'Hoodie', precio: 55000, precioDesde: true,
-      breve: 'Algodón perchado, con o sin capota',
+      breve: 'Algodón perchado, con o sin capota', material: 'Algodón perchado',
       beneficio: 'Lleva un mensaje de Jesús en un hoodie de algodón perchado. Elige el color y consulta las tipografías que puedes personalizar.',
       descripcion: 'Elige uno de nuestros estampados o personaliza las letras de los diseños disponibles. La versión con capota tiene un costo adicional que debes confirmar antes de pagar.',
       uso: 'Disponible en diferentes tallas y colores. Escríbenos para confirmar las opciones y tus medidas antes de hacer el pedido.',
@@ -73,7 +72,7 @@ const tienda = {
     },
     {
       id: 4, nombre: 'Camisa', precio: 40000,
-      breve: 'Manga corta en algodón y poliéster',
+      breve: 'Manga corta en algodón y poliéster', material: 'Manga corta · Algodón y poliéster',
       beneficio: 'Elige una camisa de manga corta con un mensaje de fe para compartir en tu día a día.',
       descripcion: 'Puedes escoger uno de nuestros estampados o personalizar la tipografía en algunos diseños. Hay variedad de tallas y colores.',
       uso: 'Confeccionada en una mezcla de algodón y poliéster. Solo disponible en manga corta. Confirma la talla y el color con la tienda antes de pedir.',

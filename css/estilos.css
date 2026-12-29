@@ -55,7 +55,7 @@ nav a, .enlace, .servicios a, .envio-ficha a, .quitar {
   width: fit-content;
 }
 :focus-visible { outline: 2px solid var(--texto); outline-offset: 4px }
-main:focus, #productos:focus { outline: 0 }
+main:focus { outline: 0 }
 .salto, .sr { position: absolute; clip-path: inset(50%); height: 1px; width: 1px; overflow: hidden }
 .salto:focus { clip-path: none; background: white; width: auto; height: auto; inset: 1rem auto auto 1rem; padding: .75rem; z-index: 2 }
 button, input, select {
@@ -168,24 +168,11 @@ main > h1 { margin-bottom: 1.8rem }
 .pasos a:hover { text-decoration: underline }
 .aviso { background: var(--fondo); border-left: .19rem solid var(--rosa); padding: .8333rem 1.1667rem; text-align: left }
 
-/* Inicio. El fondo queda blanco y la paleta procede de las fotografías. */
-.bienvenida { align-items: center; gap: 2.4rem; grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr) }
-.bienvenida .pila { gap: 1.3rem; align-items: start; padding-block: .9rem }
-.lema { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; color: var(--rosa); font-size: .78rem; text-transform: uppercase; letter-spacing: .17em }
-.lema span:last-child { display: flex; align-items: center; gap: 1rem }
-.lema span:last-child::before { content: ""; width: 2.25rem; height: 1px; background: currentColor; opacity: .7 }
-.bienvenida h1 { font-weight: 500; font-size: clamp(3rem,4.85vw,4.9rem); letter-spacing: -.04em; line-height: 1.12 }
-.bienvenida em { font: 400 1.15em/.94 Pinyon, "Snell Roundhand", cursive; letter-spacing: -.025em; color: var(--rosa); padding-right: .16em }
-.oferta { color: #514845; max-width: 32em; text-wrap: pretty; font-size: 1.14rem }
-.bienvenida .boton { margin-top: .25rem }
-#portada { height: 100%; min-height: clamp(18rem,22vw,21.7rem); position: relative }
-#portada img { position: absolute; inset: 0; object-position: 50% 50% }
-.catalogo { margin-block: 2.65rem 3rem }
-#productos { font-size: clamp(2rem,2.65vw,2.65rem); font-weight: 500; scroll-margin-top: 1.4rem }
+/* Tienda y servicios */
 #lista { margin-top: 1.375rem; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(1rem,1.8vw,1.8rem); align-items: stretch }
 #lista article, .servicios section { display: flex; flex-direction: column; gap: .45rem; min-width: 0 }
 #lista .foto { aspect-ratio: 1.17; margin-bottom: .56rem; width: 100% }
-#lista h3 { font-size: 1.77rem }
+#lista h2 { font-size: 1.77rem }
 #lista .precio { margin-top: auto; padding-block: .3rem .48rem; font-size: 1.15rem; line-height: 1.25; color: var(--texto) }
 #lista .boton { min-height: 2.9rem; width: 100%; font-size: 1.04rem }
 .servicios { border-block: 1px solid var(--borde); padding-block: 2rem; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3rem; align-items: stretch }
@@ -193,9 +180,8 @@ main > h1 { margin-bottom: 1.8rem }
 .servicios .icono { color: var(--rosa); width: 1.5rem; height: 1.5rem }
 .servicios a { margin-top: auto; font-size: 1rem }
 @media (prefers-reduced-motion: no-preference) {
-  #lista img, .boton, .bienvenida .icono { transition: transform .25s ease, background-color .2s, color .2s, border-color .2s }
+  #lista img, .boton { transition: transform .25s ease, background-color .2s, color .2s, border-color .2s }
   #lista .foto:hover img { transform: scale(1.035) }
-  .bienvenida .boton:hover .icono { transform: translateX(.23rem) }
 }
 
 /* Encuadres de fotos y ampliaciones. Cada producto se identifica por su id del catálogo. */
@@ -224,7 +210,7 @@ img[data-vista] { transform: scale(var(--aumento, 1)); transform-origin: var(--o
 .miniaturas button:focus-visible { outline: 2px solid var(--texto); outline-offset: 3px }
 .ficha .fila label { max-width: 49% }
 #selector { min-width: 9.1667rem; width: auto }
-#precio { font-size: 1.55rem }
+#precio, #precio-rapido { font-size: 1.55rem }
 .ficha { gap: 1.02rem }
 #preferencias { gap: .875rem }
 #opciones { display: grid; gap: .875rem; grid-template-columns: repeat(2,minmax(0,1fr)) }
@@ -284,18 +270,12 @@ details p { white-space: pre-line; margin-top: .8333rem; color: var(--secundario
 }
 @media (max-width: 53em) {
   .dos, .dos.desigual { grid-template-columns: minmax(0,1fr); gap: 2rem }
-  .bienvenida { gap: 1.5rem; grid-template-columns: 1fr }
-  .bienvenida .pila { gap: 1rem; padding: 0 }
-  .bienvenida h1 { font-size: clamp(2.55rem,10.9vw,4.1rem) }
   #lista { grid-template-columns: repeat(2,minmax(0,1fr)) }
   #principal-foto { height: min(111vw, 36rem) }
   .lamina .hoja { --margen: 1.3rem }
-  .oferta { max-width: 35rem }
   main { padding-block: 1.65rem 2rem }
   header nav { gap: 1rem }
-  #portada { min-height: 0; height: clamp(10.5rem,52vw,18rem) }
   .miniaturas .foto { height: clamp(4rem,13vw,5.3333rem) }
-  .catalogo { margin-block: 2rem }
   .servicios { gap: 1rem }
   .linea { grid-template-columns: 6rem minmax(0,1fr); gap: 1rem }
   .linea .foto { height: 6.4167rem }
@@ -309,13 +289,8 @@ details p { white-space: pre-line; margin-top: .8333rem; color: var(--secundario
   header nav a, footer a, .quitar, .servicios a, .envio-ficha a, .enlace { min-height: 3.1667rem }
   .carrito { min-width: 0; padding-inline: 1rem; gap: .375rem }
   #lista .foto { aspect-ratio: .91 }
-  #lista h3 { font-size: 1.55rem }
+  #lista h2 { font-size: 1.55rem }
   #lista .precio { font-size: 1.05rem }
-  .lema { gap: .7rem; font-size: .72rem; letter-spacing: .12em }
-  .lema span:last-child { gap: .7rem }
-  .lema span:last-child::before { width: 1.65rem }
-  .oferta { font-size: 1.075rem }
-  .bienvenida .boton { margin-top: 0 }
   .marca img { width: min(46vw, 12.5rem) }
   .lamina .hoja { --margen: 1rem; padding: 1.25rem .75rem }
   .ficha #selector { min-width: 7.6rem }
@@ -341,7 +316,7 @@ details p { white-space: pre-line; margin-top: .8333rem; color: var(--secundario
   .acciones .boton { width: 100% }
   .ficha h1 { font-size: 1.9167rem }
   h1 { font-size: 2rem }
-  #precio { font-size: 1.5rem }
+  #precio, #precio-rapido { font-size: 1.5rem }
   .ficha .fila label { max-width: 48% }
   .ficha select { padding-left: .5rem }
   footer { flex-direction: column; align-items: flex-start }
@@ -359,8 +334,6 @@ details p { white-space: pre-line; margin-top: .8333rem; color: var(--secundario
   .ficha .fila { flex-wrap: wrap }
   .ficha .fila label { max-width: none; width: 100% }
   .carrito .icono { display: none }
-  .bienvenida h1 { font-size: 11vw }
-  .lema { letter-spacing: .08em; font-size: .69rem }
   .linea { grid-template-columns: 3.5rem minmax(0,1fr); gap: .625rem }
   .linea .foto { height: 3.5rem }
 }
