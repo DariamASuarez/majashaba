@@ -5,12 +5,14 @@
   const principal = $('#principal');
   const opciones = new URLSearchParams(location.search);
   const ejemplo = opciones.has('ejemplo');
+  const esPolitica = document.body.dataset.pagina === 'politica';
   const esCatalogo = document.body.dataset.pagina === 'productos';
   // La página de la tienda tiene su propia URL y una base común con Inicio.
   const local = location.protocol === 'file:';
   const comunes = new URLSearchParams(opciones);
   for (const clave of ['categoria', 'min', 'max', 'orden']) comunes.delete(clave);
   const rutaInicio = (local ? 'index.html' : './') + (comunes.size ? '?' + comunes : '');
+  const rutaPolitica = nombre => nombre + '/' + (local ? 'index.html' : '') + (comunes.size ? '?' + comunes : '');
   const rutaTienda = (local ? 'productos/index.html' : 'productos/') + location.search;
   const lamina = opciones.has('marco') && !opciones.has('tienda');
   document.body.classList.toggle('lamina', lamina);
@@ -18,7 +20,7 @@
   const { productos } = tienda;
   const claveSesion = new URL('index.html', document.baseURI).pathname;
   const compra = crearCompra(ejemplo, claveSesion);
-  const { almacen, porId, datosPrueba, estados, conTexto } = compra;
+  const { almacen, porId, estados, conTexto } = compra;
   const navegacion = document.querySelectorAll('header nav a, .carrito');
   const cuenta = $('#cuenta');
   const moneda = new Intl.NumberFormat(tienda.idioma, {
@@ -83,8 +85,9 @@
   }
   function prepararRutas(raiz) {
     raiz.querySelectorAll('a[data-catalogo]').forEach(a => { a.href = rutaTienda; });
-    if (esCatalogo) {
-      raiz.querySelectorAll('a[href^="#/"]').forEach(a => { a.href = rutaInicio + a.hash; });
+    raiz.querySelectorAll('a[data-politica]').forEach(a => { a.href = rutaPolitica(a.dataset.politica); });
+    if (esCatalogo || esPolitica) {
+      raiz.querySelectorAll('a[href^="#/"], a[data-inicio]').forEach(a => { a.href = rutaInicio + a.hash; });
     }
   }
   prepararRutas(document);
@@ -116,13 +119,31 @@
   function pasos(indice, permitirEdicion = true) {
     const nav = nodo('nav', null, 'pasos');
     nav.setAttribute('aria-label', 'Pasos de la compra');
-    ['Datos y envío', 'Pago', 'Pedido'].forEach((nombre, i) => {
-      if (i) nav.append(nodo('span', '/'));
-      const paso = i === 0 && indice === 1 && permitirEdicion ? enlace('datos', nombre) : nodo('span', nombre);
-      if (i === indice) paso.setAttribute('aria-current', 'step');
+    const elementos = ['Tus datos', 'Envío', 'Pago', 'Pedido'].map((nombre, i) => {
+      let paso;
+      if (i < 2 && indice < 3) {
+        paso = boton('', '', () => {
+          const seccion = i === 0 ? $('#cliente') : $('#entrega');
+          $('input:not([readonly]), select', seccion).focus({ preventScroll: true });
+          seccion.scrollIntoView({ block: 'start' });
+        });
+      } else if (i < 2 && indice === 3 && permitirEdicion) {
+        paso = enlace(i === 0 ? 'datos' : 'datos/envio', '');
+      } else paso = nodo('span');
+      paso.append(nodo('span', 'Paso ', 'sr'), nodo('span', i + 1, 'indice-paso'), nombre);
       nav.append(paso);
+      return paso;
     });
     principal.prepend(nav);
+    function marcar(actual) {
+      elementos.forEach((paso, i) => {
+        paso.classList.toggle('completo', i + 1 < actual);
+        if (i + 1 === actual) paso.setAttribute('aria-current', 'step');
+        else paso.removeAttribute('aria-current');
+      });
+    }
+    marcar(indice);
+    return marcar;
   }
 
   let cerrarPortada;
@@ -376,8 +397,16 @@
       const p = linea.precio == null ? porId(linea.id) : linea;
       const detalle = fila(p.nombre + ' × ' + linea.cantidad, importe(p.precio * linea.cantidad));
       detalle.dataset.articulo = '';
+      detalle.firstElementChild.className = 'nombre-linea';
+      const producto = porId(linea.id);
+      if (producto) {
+        const miniatura = nodo('span', null, 'foto miniatura');
+        foto(miniatura, producto, true);
+        $('img', miniatura).alt = '';
+        detalle.prepend(miniatura);
+      } else detalle.classList.add('sin-foto');
       const texto = especificaciones(linea);
-      if (texto) detalle.firstChild.append(nodo('small', texto, 'opcion suave'));
+      if (texto) $('.nombre-linea', detalle).append(nodo('small', texto, 'opcion suave'));
       caja.append(detalle);
     }
   }
@@ -418,7 +447,7 @@
     const p = porId(item.id);
     const indice = almacen.carrito.indexOf(item);
     const filaProducto = caja.querySelectorAll('[data-articulo]')[indice];
-    filaProducto.firstElementChild.firstChild.nodeValue = p.nombre + ' × ' + item.cantidad;
+    $('.nombre-linea', filaProducto).firstChild.nodeValue = p.nombre + ' × ' + item.cantidad;
     filaProducto.lastElementChild.textContent = importe(p.precio * item.cantidad);
     const base = importe(sumaProductos(almacen.carrito));
     $('[data-subtotal]', caja).textContent = base;
@@ -475,73 +504,28 @@
 
   function datos() {
     plantilla('datos', 'Datos y envío', '/datos');
-    pasos(0);
-    const form = $('#formulario');
-    const ciudad = form.elements.ciudad;
-    const lista = $('#destinos');
+    const marcar = pasos(1);
     resumen();
+    const form = $('#formulario');
     const importeEnvio = $('[data-envio]', form);
     const metodo = $('#metodo');
     const plazo = $('#plazo-envio');
-    const ambiguo = 'Hay varios municipios con ese nombre. Elige uno con su departamento.';
-    const desconocido = 'Escribe un municipio de Colombia o elige una opción de la lista.';
-    function mostrarEnvio() {
-      const destino = envios.ciudadPara(ciudad.value);
-      const envio = envios.metodo(destino);
-      const titulo = envio?.nombre || (destino === null ? ambiguo : 'Escribe tu ciudad para ver el método de entrega.');
+    prepararEntrega(form, compra, (envio, aviso) => {
+      const titulo = envio?.nombre || aviso || 'Escribe tu ciudad para ver el método de entrega.';
       if (metodo.textContent === titulo) return;
       metodo.textContent = titulo;
       plazo.textContent = envio?.detalle || tienda.costo;
-      const importeActual = textoEnvio(envio);
-      if (importeEnvio.textContent !== importeActual) importeEnvio.textContent = importeActual;
-    }
-    function completar(valores) {
-      lista.replaceChildren();
-      Object.entries(valores).forEach(([campo, valor]) => {
-        if (!form.elements.namedItem(campo)) return;
-        form.elements[campo].value = valor;
-        form.elements[campo].setCustomValidity('');
-      });
-      mostrarEnvio();
-    }
-    $('#modo-prueba').append(' ', boton('Usar datos de ejemplo', 'rellenar', () => completar(datosPrueba)));
-    completar(almacen.datos || {});
-    form.oninput = e => {
-      e.target.setCustomValidity('');
-      if (e.target === ciudad) {
-        const opciones = envios.sugerir(ciudad.value);
-        if (opciones.length !== lista.childElementCount ||
-          opciones.some((nombre, i) => lista.children[i].value !== nombre)) {
-          lista.replaceChildren(...opciones.map(nombre => new Option(nombre, nombre)));
-        }
-        mostrarEnvio();
-      }
-    };
-    form.onsubmit = e => {
-      e.preventDefault();
-      const valores = Object.fromEntries(new FormData(form));
-      const destino = envios.ciudadPara(valores.ciudad);
-      for (const campo in valores) {
-        valores[campo] = valores[campo].trim();
-        if (!valores[campo] || (campo === 'ciudad' && !destino)) {
-          form.elements[campo].setCustomValidity(campo === 'ciudad' ? (destino === null ? ambiguo : desconocido) : 'Escribe un valor válido para este campo.');
-          form.elements[campo].reportValidity();
-          return;
-        }
-      }
-      valores.ciudad = destino;
-      compra.guardarDatos(valores);
-      location.hash = '/pago';
-    };
+      importeEnvio.textContent = textoEnvio(envio);
+    }, marcar);
   }
 
   function pago(reintento = null) {
     plantilla('pago', 'Pasarela de pago', reintento ? '/pago/' + reintento.referencia : '/pago');
-    pasos(1, !reintento);
+    pasos(3, !reintento);
     const d = reintento ? reintento.datos : almacen.datos;
     const lineas = reintento ? reintento.carrito : almacen.carrito;
     const envio = envios.metodo(d.ciudad);
-    $('#destinatario').textContent = d.nombre + ' · ' + d.direccion + ', ' + d.ciudad;
+    $('#destinatario').textContent = textoEntrega(d);
     $('#forma-envio').textContent = envio.nombre + '. ' + envio.detalle;
     if (reintento) {
       const volver = $('#editar-entrega');
@@ -552,9 +536,12 @@
         ' con sus productos y datos originales. Esta simulación no realiza cobros.';
     }
     $('#pagar').textContent = 'Simular pago de ' + importe(resumen(envio, lineas));
-    $('#pagar').onclick = e => {
-      e.currentTarget.disabled = true;
-      const orden = compra.pagar(reintento, $('#resultado').value);
+    const form = $('#form-pago');
+    if (reintento?.medio) form.elements.medio.value = reintento.medio;
+    form.onsubmit = e => {
+      e.preventDefault();
+      $('#pagar').disabled = true;
+      const orden = compra.pagar(reintento, $('#resultado').value, form.elements.medio.value);
       location.hash = '/pedido/' + orden.referencia;
     };
   }
@@ -566,7 +553,7 @@
     if (reintentar && resultado === 'fallido') return pago(orden);
     const [signo, titulo] = estados[resultado];
     plantilla('pedido', 'Pedido · pago ' + resultado, '/pedido/' + referencia);
-    pasos(2);
+    pasos(4);
     const envio = envios.metodo(orden.datos.ciudad);
     $('.estado').textContent = signo;
     $('h1').textContent = titulo;
@@ -584,6 +571,9 @@
     caja.append(nodo('h2', 'Detalle del pedido'));
     desglose(caja, orden.carrito);
     caja.append(fila('Destino', orden.datos.ciudad));
+    if (Object.hasOwn(tienda.mediosDemo, orden.medio)) {
+      caja.append(fila('Pago simulado', tienda.mediosDemo[orden.medio]));
+    }
     totales(caja, orden.carrito, envio);
     if (resultado !== 'fallido') $('#accion-pedido').href = '#/ayuda/pedido/' + referencia;
   }
@@ -632,15 +622,22 @@
   }
 
   function navegar(inicial = false) {
+    if (esPolitica) {
+      actualizarCuenta();
+      return;
+    }
     if (esCatalogo) {
       catalogo();
       return;
     }
     const [ruta, seccion, ref] = location.hash.slice(2).split('/');
-    if (ruta === 'productos') {
-      // Compatibilidad con enlaces compartidos antes de separar la tienda.
+    const politica = ruta === 'ayuda' && ['privacidad', 'terminos', 'cambios', 'envios'].includes(seccion);
+    if (ruta === 'productos' || politica) {
+      // Los enlaces antiguos siguen funcionando al abrir la web y la copia local.
+      const origen = location.hash;
+      const destino = politica ? rutaPolitica(seccion) : rutaTienda;
       const redirigir = () => {
-        if (location.hash.split('/')[1] === 'productos') location.replace(rutaTienda);
+        if (location.hash === origen) location.replace(new URL(destino, document.baseURI));
       };
       if (inicial) document.fonts.ready.then(redirigir);
       else redirigir();
@@ -663,11 +660,17 @@
     }
     else if (ruta === 'pago' && seccion === 'reintentar') foco = pedido(ref, true);
     else if (ruta === 'carrito' || (requiereCarrito && !almacen.carrito.length)) carrito();
-    else if (ruta === 'datos' || (ruta === 'pago' && !almacen.datos)) datos();
+    else if (ruta === 'datos' || (ruta === 'pago' && !almacen.datos?.telefono)) {
+      datos();
+      if (seccion === 'envio') foco = $('#entrega select');
+    }
     else if (ruta === 'pago') pago();
     else if (ruta === 'pedido') foco = pedido(seccion);
     else if (ruta === 'ayuda') foco = ayuda(seccion, '', ref);
-    else inicio();
+    else {
+      inicio();
+      if (ruta === 'nosotros') foco = $('#nosotros');
+    }
     if (foco) {
       foco.focus({ preventScroll: true });
       foco.scrollIntoView({ block: 'center' });

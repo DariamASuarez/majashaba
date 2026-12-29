@@ -7,13 +7,15 @@
   <meta name="description" content="Tienda cristiana Majashaba. Totebags, cuadros, hoodies y camisas con mensajes de fe y diseños personalizados en Colombia.">
   <title>Majashaba · Tienda cristiana</title>
   <link rel="icon" href="imagenes/marca.svg">
-  <link rel="stylesheet" href="css/estilos.css?v=6">
-  <link rel="stylesheet" href="css/inicio.css?v=6">
-  <script src="js/contenido.js?v=6" defer></script>
+  <link rel="stylesheet" href="css/estilos.css?v=7">
+  <link rel="stylesheet" href="css/inicio.css?v=7">
+  <link rel="stylesheet" href="css/compra.css">
+  <script src="js/contenido.js?v=7" defer></script>
   <script src="js/municipios.js" defer></script>
-  <script src="js/envios.js" defer></script>
-  <script src="js/compra.js" defer></script>
-  <script src="js/tienda.js?v=6" defer></script>
+  <script src="js/envios.js?v=7" defer></script>
+  <script src="js/compra.js?v=7" defer></script>
+  <script src="js/entrega.js" defer></script>
+  <script src="js/tienda.js?v=7" defer></script>
 </head>
 <body>
   <a href="#principal" class="salto">Saltar al contenido</a>
@@ -49,10 +51,10 @@
           <p class="suave canales"><a data-red="whatsapp">WhatsApp</a><a data-red="instagram">Instagram</a></p>
         </div>
         <nav aria-label="Enlaces de ayuda">
-          <a href="#/ayuda/envios">Envíos</a>
-          <a href="#/ayuda/cambios">Cambios y devoluciones</a>
-          <a href="#/ayuda/privacidad">Privacidad</a>
-          <a href="#/ayuda/terminos">Términos de compra</a>
+          <a href="envios/" data-politica="envios">Envíos</a>
+          <a href="cambios/" data-politica="cambios">Cambios y devoluciones</a>
+          <a href="privacidad/" data-politica="privacidad">Privacidad</a>
+          <a href="terminos/" data-politica="terminos">Términos del servicio</a>
           <a href="#/ayuda/contacto">Contacto y pedido</a>
         </nav>
       </footer>
@@ -97,20 +99,33 @@
         <section>
           <h3><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 18V5h13v13H8m-3 0H1.5m13-9H19l3.5 4v5H21m-3.5 0h-3m2.5-5h5"/><circle cx="6.5" cy="18" r="2.25"/><circle cx="19" cy="18" r="2.25"/></svg>Entrega</h3>
           <p class="pequeno suave" data-campo="entrega"></p>
-          <a href="#/ayuda/envios">Consultar envíos</a>
+          <a href="envios/" data-politica="envios">Consultar envíos</a>
         </section>
         <section>
           <h3><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="1.5"/><path d="M2 10h20M6 15h4"/></svg>Medios de pago</h3>
           <p class="pequeno suave" data-campo="medios"></p>
-          <a href="#/ayuda/terminos">Consultar condiciones</a>
+          <a href="terminos/" data-politica="terminos">Consultar condiciones</a>
         </section>
         <section>
           <h3><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-12.5 8.3L3 21l1.2-5A9 9 0 1 1 21 12Z"/><path d="M8 10h8m-8 4h5"/></svg>Cambios y atención</h3>
           <p class="pequeno suave" data-campo="cambios"></p>
-          <a href="#/ayuda/cambios">Consultar política</a>
+          <a href="cambios/" data-politica="cambios">Consultar política</a>
         </section>
       </div>
     </div>
+    <section class="ancho nosotros" aria-labelledby="titulo-nosotros" id="nosotros" tabindex="-1">
+      <div class="historia">
+        <img class="taller" src="imagenes/taller.jpg" loading="lazy" decoding="async"
+             alt="Una diseñadora dibuja a mano junto a la ventana del taller">
+        <div class="proposito">
+          <p class="sobre-marca">Sobre nosotros</p>
+          <h2 id="titulo-nosotros">Somos <em>Majashaba</em></h2>
+          <p data-campo="nosotros"></p>
+          <p data-campo="proposito"></p>
+          <p class="referencia" data-campo="cita"></p>
+        </div>
+      </div>
+    </section>
     <dialog id="compra-rapida" aria-labelledby="titulo-compra">
       <div class="fila">
         <h2 id="titulo-compra"></h2>
@@ -201,7 +216,7 @@
           <p data-campo="costo"></p>
           <p data-campo="plazo"></p>
           <a data-red="whatsapp" id="consultar-diseno">Consultar diseño por WhatsApp</a>
-          <a href="#/ayuda/cambios">Cambios y devoluciones</a>
+          <a href="cambios/" data-politica="cambios">Cambios y devoluciones</a>
         </div>
         <div class="acordeon">
           <details open><summary>Descripción y beneficios</summary><p id="descripcion"></p></details>
@@ -229,21 +244,47 @@
 
   <template id="datos">
     <h1>Datos y envío</h1>
-    <form class="dos desigual" id="formulario" autocomplete="off">
+    <form class="dos desigual compra" id="formulario" autocomplete="off">
       <div class="pila">
-        <section class="panel pila">
-          <h2>Datos de entrega</h2>
-          <p class="aviso pequeno" id="modo-prueba">Simulación de compra. Usa datos ficticios. La información se mantiene en esta pestaña.</p>
-          <label>Nombre y apellido<input type="text" name="nombre" required maxlength="80" aria-describedby="modo-prueba"></label>
-          <label>Correo de la compra<input type="email" name="correo" required maxlength="150" placeholder="compra@example.com"></label>
-          <label>Dirección de entrega<input type="text" name="direccion" required maxlength="120"></label>
-          <label>Ciudad o municipio<input type="text" name="ciudad" required maxlength="60" list="destinos" aria-describedby="metodo pista-ciudad"></label>
-          <span class="sr" id="pista-ciudad">Escribe al menos dos letras para ver sugerencias. Si se repite el nombre, indica el departamento.</span>
-          <datalist id="destinos"></datalist>
+        <div class="aviso pequeno" id="modo-prueba">
+          <p>Estás en una demostración. Usa datos ficticios.</p>
+          <button class="rellenar" type="button">Usar datos de ejemplo</button>
+        </div>
+        <section class="panel pila" id="cliente" aria-labelledby="titulo-cliente">
+          <div>
+            <p class="numero-paso">Paso 1</p>
+            <h2 id="titulo-cliente">Tus datos</h2>
+          </div>
+          <p class="suave">Usaremos los mismos datos para la compra y el envío.</p>
+          <div class="campos">
+            <label>Nombre<input type="text" name="nombre" required maxlength="60"></label>
+            <label>Apellidos<input type="text" name="apellidos" required maxlength="80"></label>
+            <label>Correo electrónico<input type="email" name="correo" required maxlength="150" placeholder="compra@example.com"></label>
+            <label>Teléfono<input type="tel" name="telefono" required placeholder="300 000 0000" maxlength="22"></label>
+            <label class="completo">Empresa (opcional)<input type="text" name="empresa" maxlength="100"></label>
+          </div>
         </section>
-        <section class="panel pila">
-          <h2>Envío</h2>
+        <section class="panel pila" id="entrega" aria-labelledby="titulo-entrega">
+          <div>
+            <p class="numero-paso">Paso 2</p>
+            <h2 id="titulo-entrega">Dirección de envío</h2>
+          </div>
+          <div class="campos">
+            <label>País<input name="pais" value="Colombia" readonly></label>
+            <label>Departamento<select name="departamento" required><option value="">Selecciona</option></select></label>
+            <label class="completo">Ciudad o municipio
+              <input type="text" name="ciudad" placeholder="Escribe al menos dos letras" required maxlength="100" list="destinos" aria-describedby="metodo pista-ciudad">
+              <span class="pequeno suave" id="pista-ciudad">Si hay varios municipios con el mismo nombre, elige el departamento.</span>
+            </label>
+            <datalist id="destinos"></datalist>
+            <label class="completo">Dirección<input type="text" name="direccion" required maxlength="120" placeholder="Calle, número o indicaciones de la vereda"></label>
+            <label class="completo">Apartamento, torre o interior (opcional)<input type="text" name="complemento" maxlength="90"></label>
+            <label>Barrio o vereda (opcional)<input type="text" name="barrio" maxlength="80"></label>
+            <label>Código postal (opcional)<input type="text" name="postal" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" placeholder="6 dígitos"></label>
+            <label class="completo">Notas de entrega (opcional)<textarea name="notas" rows="2" maxlength="300" placeholder="Por ejemplo, dejar en portería"></textarea></label>
+          </div>
           <div class="metodo" aria-live="polite">
+            <h3>Método de envío</h3>
             <p id="metodo"></p>
             <p id="plazo-envio" class="pequeno suave"></p>
           </div>
@@ -254,46 +295,63 @@
         <div class="panel resumen pila"></div>
         <button class="boton principal" type="submit">Continuar al pago</button>
         <a class="enlace" href="#/carrito">Volver al carrito</a>
+        <p class="pequeno suave">Consulta cómo se usan los datos en la <a href="privacidad/" data-politica="privacidad" target="_blank" rel="noopener">política de privacidad</a>.</p>
       </aside>
     </form>
   </template>
 
   <template id="pago">
     <h1>Revisar y pagar</h1>
-    <div class="dos desigual">
+    <form id="form-pago" class="dos desigual compra" autocomplete="off">
       <div class="pila">
+        <section class="panel pila" aria-labelledby="titulo-pago">
+          <div>
+            <p class="numero-paso">Paso 3</p>
+            <h2 id="titulo-pago">Elige un método de pago</h2>
+          </div>
+          <p class="suave" id="solo-demo">Estas opciones son de prueba. No necesitas datos bancarios.</p>
+          <fieldset class="medios-pago" aria-describedby="solo-demo">
+            <legend class="sr">Métodos de pago simulados</legend>
+            <label><input type="radio" value="transferencia" name="medio" required>
+              <span>Transferencia bancaria</span>
+              <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h20L12 3 2 9ZM5 12v6m5-6v6m4-6v6m5-6v6M2 21h20"/></svg>
+            </label>
+            <label><input type="radio" value="tarjeta" name="medio" required>
+              <span>Tarjeta de crédito o débito</span>
+              <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="1.5"/><path d="M2 10h20M6 15h4"/></svg>
+            </label>
+          </fieldset>
+          <p data-campo="medios"></p>
+          <p class="pequeno suave">Confirma con la tienda el diseño, la disponibilidad, el costo del envío y los adicionales antes de pagar.</p>
+          <a class="enlace" data-red="whatsapp">Consultar medios de pago</a>
+        </section>
         <section class="panel pila">
-          <h2>Datos de entrega</h2>
+          <h2>Datos de compra y envío</h2>
           <p id="destinatario"></p>
           <p id="forma-envio" class="pequeno suave"></p>
           <a class="boton" href="#/datos" id="editar-entrega">Editar datos</a>
         </section>
-        <section class="panel pila">
-          <h2>Pago anticipado</h2>
-          <p data-campo="medios"></p>
-          <div class="aviso">Antes de pagar, confirma por WhatsApp la disponibilidad, el diseño y el valor del envío. Si elegiste un hoodie con capota, pide también el precio del adicional.</div>
-          <a class="enlace" data-red="whatsapp">Consultar medios de pago</a>
-          <p class="pequeno suave">Esta página solo simula el pago. No ingreses datos bancarios.</p>
-        </section>
       </div>
       <aside class="pila" aria-label="Resumen del pago">
         <div class="panel resumen pila"></div>
-        <label>Resultado de ejemplo
+        <label>Resultado de la simulación
           <select id="resultado">
             <option value="aprobado">Aprobado</option>
             <option value="pendiente">Pendiente</option>
             <option value="fallido">Fallido</option>
           </select>
         </label>
-        <button type="button" class="boton principal" id="pagar" aria-describedby="simulacion">Simular pago</button>
-        <p class="pequeno suave" id="simulacion">El simulador usa el precio base de los productos. No realiza cobros ni envía pedidos.</p>
+        <button type="submit" class="boton principal" id="pagar" aria-describedby="simulacion">Simular pago</button>
+        <p class="pequeno suave" id="simulacion">Esta demostración no realiza cobros ni envía pedidos.</p>
+        <a class="pequeno" href="terminos/" data-politica="terminos" target="_blank" rel="noopener">Ver términos del servicio</a>
       </aside>
-    </div>
+    </form>
   </template>
 
   <template id="pedido">
     <div class="pedido pila">
       <span class="estado" aria-hidden="true"></span>
+      <p class="numero-paso">Paso 4 · Estado del pedido</p>
       <h1>Estado del pedido</h1>
       <p id="confirmacion"></p>
       <p id="aviso" class="aviso"></p>
@@ -312,12 +370,15 @@
       <section class="pila">
         <h2>Antes y después de comprar</h2>
         <div class="acordeon">
-          <details id="envios"><summary>Envíos y entregas</summary><p data-campo="politicaEnvios"></p></details>
+          <details id="envios"><summary>Envíos y entregas</summary><p data-campo="entrega"></p><a href="envios/" data-politica="envios">Ver formas y plazos de envío</a></details>
           <details id="personalizar"><summary>¿Cómo personalizo mi pedido?</summary><p data-campo="proceso"></p><div class="foto" id="taller"></div></details>
-          <details id="cambios"><summary>Cambios y devoluciones</summary><p data-campo="politicaCambios"></p></details>
-          <details id="terminos"><summary>Términos de compra</summary><p data-campo="terminos"></p></details>
-          <details id="privacidad"><summary>Privacidad y datos personales</summary><p data-campo="privacidad"></p></details>
+          <details id="cambios"><summary>Cambios y devoluciones</summary><p data-campo="cambios"></p><a href="cambios/" data-politica="cambios">Ver política de cambios y devoluciones</a></details>
         </div>
+        <nav class="paginas-ayuda" aria-label="Políticas de la tienda">
+          <h2>Información legal</h2>
+          <a href="terminos/" data-politica="terminos">Términos del servicio</a>
+          <a href="privacidad/" data-politica="privacidad">Política de privacidad</a>
+        </nav>
       </section>
       <div class="pila">
         <section id="contacto" class="panel pila" tabindex="-1">
@@ -329,7 +390,10 @@
           </div>
         </section>
         <form id="consulta" class="panel pila" autocomplete="off">
-          <h2>Consulta tu pedido</h2>
+          <div>
+            <p class="numero-paso">Demostración</p>
+            <h2>Consulta tu pedido</h2>
+          </div>
           <label>Número de pedido<input type="text" name="referencia" placeholder="DEMO-…" required maxlength="40"></label>
           <label>Correo de la compra<input type="email" name="correo" placeholder="compra@example.com" required maxlength="150"></label>
           <p class="pequeno suave">Usa el número y el correo de un pedido de prueba de esta pestaña.</p>

@@ -1,10 +1,17 @@
-# Majashaba 6
+# Majashaba 7
 
 [Inicio](https://dariamasuarez.github.io/majashaba/) · [Productos](https://dariamasuarez.github.io/majashaba/productos/)
 
 Descomprime el ZIP completo y abre `index.html` con un navegador moderno. La tienda funciona sin conexión y sin instalar dependencias. Conserva las carpetas al copiar o compartir el proyecto.
 
 ## Cambios de esta versión
+
+- [Sobre nosotros](https://dariamasuarez.github.io/majashaba/#/nosotros) presenta el propósito cristiano de la marca y la foto del taller, a partir de la introducción y el objetivo del documento de diseño de Majashaba.
+- [Términos](https://dariamasuarez.github.io/majashaba/terminos/), [privacidad](https://dariamasuarez.github.io/majashaba/privacidad/), [envíos](https://dariamasuarez.github.io/majashaba/envios/) y [cambios](https://dariamasuarez.github.io/majashaba/cambios/) tienen páginas independientes. Ayuda conserva las preguntas frecuentes y la consulta de pedidos de prueba.
+- La compra se organiza en cuatro pasos. Contacto y dirección comparten un formulario. La tienda reutiliza esos datos para la compra y el envío. A continuación puedes seleccionar el método de pago de prueba y consultar el resultado. Cada resumen incluye fotos, cantidades, opciones y precios.
+- El flujo de la [demostración](https://dariamasuarez.github.io/majashaba/?ejemplo#/datos) toma como referencia la [estructura de compra de WooCommerce](https://woocommerce.com/document/woocommerce-store-editing/customizing-cart-and-checkout/checkout-block/). El proyecto sigue siendo una tienda estática con simulación en JavaScript. La transferencia y la tarjeta son ejemplos. La tienda debe confirmar sus medios de pago antes de activar ventas reales.
+
+## Inicio y productos
 
 - En Inicio, el video de la Biblia se repite cada tres segundos. La portada selecciona el encuadre móvil o el horizontal al cargar. El botón de la esquina pausa o reanuda la reproducción. Si el dispositivo solicita reducir el movimiento o impide la reproducción automática, se muestra el primer fotograma hasta pulsar el botón.
 - «Nuestros productos» muestra los primeros cuatro artículos en una fila en escritorio. En cada tarjeta puedes cambiar entre la foto original y dos ampliaciones de la misma toma con los puntos, las flechas, el teclado o un gesto horizontal.
@@ -21,6 +28,10 @@ Descomprime el ZIP completo y abre `index.html` con un navegador moderno. La tie
 | `css/inicio.css` | Portada, video y sección de Inicio. |
 | `css/estilos.css` | Colores, tipografía, distribución, adaptación móvil y ampliaciones de las fotos, tarjetas y compra rápida. |
 | `css/catalogo.css` | Distribución del catálogo y los filtros en escritorio y móvil. |
+| `css/compra.css` | Pasos, columnas del formulario, métodos de pago y miniaturas. |
+| `terminos/`, `privacidad/`, `envios/` y `cambios/` | Cada carpeta contiene un documento HTML con la política correspondiente. |
+| `css/politicas.css` | Presentación de los artículos y navegación entre las políticas. |
+| `js/entrega.js` | Formulario de cliente, dirección, validación y vista de los datos. |
 | `js/filtros.js` | Categorías, precios, orden de resultados y filtros en la dirección web. |
 | `js/contenido.js` | Catálogo, categorías, textos, contactos, rutas de fotos y precios enteros en COP. |
 | `js/municipios.js` | Datos de destinos de Colombia. La fuente y el corte están en el encabezado. |
@@ -40,6 +51,7 @@ Para consultar una vista directamente, agrega el sufijo correspondiente después
 | Sufijo | Pantalla |
 | --- | --- |
 | `?marco` | Presentación con marco |
+| `#/nosotros` | Sección sobre la marca en Inicio |
 | `#/productos` | Catálogo independiente |
 | `#/producto-3` | Hoodie |
 | `?ejemplo#/carrito` | Carrito de demostración |

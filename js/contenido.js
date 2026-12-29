@@ -8,6 +8,8 @@ const tienda = {
   propuesta: 'Lleva tu fe',
   caligrafia: 'contigo',
   oferta: 'Ilustraciones y letras hechas a mano para compartir mensajes de Jesús en tu día a día.',
+  nosotros: 'En nuestro emprendimiento cristiano diseñamos con amor y propósito. Tú nos cuentas qué imaginas y nosotros le damos forma a tu idea con ilustraciones y letras dibujadas a mano.',
+  proposito: 'Queremos compartir el evangelio de una manera sencilla y cercana. Una frase en tu camisa, un versículo en un cuadro o un dibujo en tu bolsa pueden hablarle al corazón de quien los ve e invitarlo a seguir a Jesús.',
   taller: { src: 'imagenes/taller.jpg', alt: 'Una diseñadora dibuja en una mesa de trabajo junto a la ventana' },
   moneda: 'COP',
   idioma: 'es-CO',
@@ -20,12 +22,12 @@ const tienda = {
   costo: 'El envío se cotiza aparte según tu dirección.',
   plazo: 'Para una fecha especial, pide con 1 a 2 semanas hábiles de anticipación.',
   envioCambios: 'Tú asumes el costo del envío. Revisamos cada pieza antes de despacharla. Confirma los detalles del diseño y la talla antes de hacer tu pedido. En productos personalizados no aceptamos devoluciones por cambio de opinión. Si algo llegó mal, escríbenos para revisarlo.',
-  politicaEnvios: 'En Bogotá coordinamos la entrega con inDrive, DiDi o Yango. Para otras ciudades de Colombia enviamos por Servientrega. El envío corre por tu cuenta y se cotiza según el destino.\n\nSi necesitas tu pedido para una fecha especial, hazlo con 1 a 2 semanas hábiles de anticipación. Revisa también el tiempo de cada producto. Escríbenos por WhatsApp para confirmar la fecha o consultar tu envío.',
-  politicaCambios: 'Revisamos cada pieza antes de enviarla. Confirma tu talla, el color y el diseño al pedir. En los artículos hechos a tu medida o personalizados no aceptamos devoluciones por cambio de opinión o por una talla que elegiste de forma incorrecta.\n\nSi recibiste un producto defectuoso o diferente al que acordamos, escríbenos por WhatsApp con tu referencia. Esta política no limita la garantía ni los demás derechos que te correspondan.',
-  terminos: 'Los precios están en pesos colombianos. Confirma por WhatsApp la disponibilidad, el diseño, la fecha y el valor del envío antes de pagar. Los hoodies con capota tienen un costo adicional.\n\nEl pago se realiza por anticipado. No ofrecemos pago contra entrega. Esta versión de la tienda permite probar la compra sin hacer pedidos ni cobros reales.',
-  privacidad: 'Para probar la compra, usa datos ficticios. El carrito, las preferencias, la entrega y los pedidos de prueba se guardan en la sesión de esta pestaña. Los formularios no envían información a la tienda. Abrir WhatsApp o Instagram te lleva a esas plataformas sin transferirles el contenido del formulario.',
   contacto: 'Cuéntanos qué diseño tienes en mente o consulta la disponibilidad y el envío de tu pedido.',
   proceso: 'En Majashaba dibujamos a mano ilustraciones y letras inspiradas en el evangelio. Puedes elegir un diseño o contarnos qué mensaje de Jesús quieres compartir. Personalizamos las totebags desde cero y adaptamos algunas tipografías de las prendas. Confirma los detalles por WhatsApp antes de comprar.',
+  mediosDemo: {
+    transferencia: 'Transferencia bancaria',
+    tarjeta: 'Tarjeta de crédito o débito'
+  },
   envios: [
     { nombre: 'Mensajería en Bogotá', detalle: 'Coordinamos la entrega por inDrive, DiDi o Yango. El valor depende de tu dirección.' },
     { nombre: 'Servientrega', detalle: 'Para otras ciudades de Colombia, el valor del envío depende de la ciudad y la dirección de entrega.' }

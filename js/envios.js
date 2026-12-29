@@ -12,6 +12,7 @@ const envios = (() => {
     ['Santa Cruz de Mompox', 'Mompox'], ['Pasto', 'San Juan de Pasto']
   ]);
   const ciudades = new Map();
+  const regiones = new Map();
   const opciones = [];
 
   function preparar() {
@@ -24,13 +25,15 @@ const envios = (() => {
         // null indica un nombre compartido. undefined indica un destino desconocido.
         ciudades.set(simple, ciudades.has(simple) ? null : nombre);
         ciudades.set(clave, completo);
+        regiones.set(nombre, departamento);
+        regiones.set(completo, departamento);
         const corto = equivalencias.get(nombre);
         if (corto) {
           ciudades.set(normalizar(corto), nombre);
           ciudades.set(normalizar(corto + departamento), completo);
-          opciones.push({ clave: normalizar(corto + departamento), texto: corto + ', ' + departamento });
+          opciones.push({ clave: normalizar(corto + departamento), texto: corto + ', ' + departamento, departamento });
         }
-        opciones.push({ clave, texto: nombre === 'Bogotá' ? nombre : completo });
+        opciones.push({ clave, texto: nombre === 'Bogotá' ? nombre : completo, departamento });
       }
     }
     // La búsqueda binaria y la ordenación usan la misma clave sin tildes.
@@ -46,7 +49,18 @@ const envios = (() => {
     return ciudades.get(ciudades.has(clave) ? clave : clave.replace(/colombia$/, ''));
   }
 
-  function sugerir(valor) {
+  function ubicar(valor, departamento = '') {
+    preparar();
+    // Si hay nombres repetidos, el departamento permite resolver el destino.
+    let ciudad = ciudadPara(valor);
+    if (ciudad === null && departamento) ciudad = ciudadPara(valor + ', ' + departamento);
+    if (!ciudad) return ciudad;
+    const region = regiones.get(ciudad);
+    if (!region || (departamento && region !== departamento)) return;
+    return { ciudad, departamento: region };
+  }
+
+  function sugerir(valor, departamento = '') {
     const clave = normalizar(valor);
     if (clave.length < 2) return [];
     preparar();
@@ -60,7 +74,7 @@ const envios = (() => {
     const resultado = [];
     for (let i = inicio; i < opciones.length && resultado.length < 16; i++) {
       if (!opciones[i].clave.startsWith(clave)) break;
-      resultado.push(opciones[i].texto);
+      if (!departamento || opciones[i].departamento === departamento) resultado.push(opciones[i].texto);
     }
     return resultado;
   }
@@ -69,5 +83,5 @@ const envios = (() => {
     return destino ? tienda.envios[destino === 'Bogotá' ? 0 : 1] : null;
   }
 
-  return { ciudadPara, sugerir, metodo };
+  return { ciudadPara, sugerir, metodo, ubicar };
 })();

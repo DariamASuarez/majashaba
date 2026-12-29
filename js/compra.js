@@ -8,8 +8,9 @@ function crearCompra(ejemplo, ruta) {
   const clave = 'majashaba-v3:' + ruta.replace(/index\.html$/, '');
   const nuevaClave = () => 'l-' + crypto.getRandomValues(new Uint32Array(3)).join('-');
   const datosPrueba = {
-    nombre: 'Cliente de prueba', correo: 'compra@example.com',
-    direccion: 'Calle de ejemplo 123', ciudad: 'Bogotá'
+    nombre: 'Cliente', apellidos: 'de prueba', correo: 'compra@example.com', telefono: '300 000 0000',
+    empresa: '', pais: 'Colombia', departamento: 'Bogotá D.C.', ciudad: 'Bogotá',
+    direccion: 'Calle de ejemplo 123', complemento: 'Apto. 201', barrio: '', postal: '', notas: ''
   };
   const estados = {
     aprobado: ['✓', 'Tu pago fue aprobado'],
@@ -126,10 +127,12 @@ function crearCompra(ejemplo, ruta) {
     }
     guardar();
   }
-  function pagar(reintento, resultado) {
+  function pagar(reintento, resultado, medio) {
+    if (!Object.hasOwn(tienda.mediosDemo, medio)) throw new Error('Selecciona un método de pago de prueba.');
     if (reintento && reintento.resultado !== 'fallido') return reintento;
     const orden = reintento || crearPedido('DEMO-' + Date.now().toString(36).toUpperCase(),
       almacen.carrito, almacen.datos, almacen.revision);
+    orden.medio = medio;
     registrarResultado(orden, resultado);
     return orden;
   }

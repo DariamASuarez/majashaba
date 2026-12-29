@@ -1,0 +1,19 @@
+/* Cada política tiene una URL y un artículo propios. */
+.politicas {
+  display: grid; grid-template-columns: minmax(0,42rem) minmax(14rem,20rem);
+  align-items: start; justify-content: space-between; gap: 3rem;
+}
+.politicas article { font-size: 1.16rem; line-height: 1.68; text-wrap: pretty }
+.politicas article p { color: #493f3b }
+.politicas article h2 { margin-block: 1.4em .42em }
+.politicas article .enlace { color: var(--rosa); margin-top: 1.25rem }
+.indice { padding: 1.5rem; background: var(--fondo); display: grid; gap: .4rem; position: sticky; top: 1rem }
+.indice h2 { font-size: 1.65rem; margin-bottom: .55rem }
+.indice a { text-decoration: none }
+.indice a:hover, .indice [aria-current] { color: var(--rosa); text-decoration: underline }
+@media (max-width: 53em) {
+  .politicas { grid-template-columns: minmax(0,1fr); gap: 2.25rem }
+  .politicas article { font-size: 1.08rem }
+  .politicas article h2 { font-size: 1.72rem }
+  .indice { position: static }
+}

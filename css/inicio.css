@@ -49,6 +49,28 @@ body:not(.lamina) :is(header, footer), .ancho { max-width: 97rem; margin-inline:
 .encabezado-coleccion h2 { font-size: clamp(2.55rem,3.65vw,3.9rem); font-weight: 500; letter-spacing: -.035em }
 .encabezado-coleccion a { color: var(--rosa); display: inline-flex; align-items: center; gap: .7rem; min-height: 2.8rem; text-decoration: none }
 .encabezado-coleccion a:hover { text-decoration: underline }
+
+/* El taller y el propósito de Majashaba */
+.nosotros { padding-block: clamp(2.5rem,5vw,5rem) clamp(1rem,2vw,2rem) }
+.historia {
+  display: grid; grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr);
+  align-items: stretch; background: var(--fondo);
+}
+.taller { width: 100%; height: 100%; min-height: 0; max-height: 40rem; object-fit: cover; object-position: center 62% }
+.proposito { align-self: center; padding: clamp(2.25rem,4.5vw,5rem); color: #493e39 }
+.sobre-marca { text-transform: uppercase; font-size: .82rem; letter-spacing: .2em; color: var(--rosa) }
+.proposito h2 { color: var(--texto); font-size: clamp(2.65rem,3.8vw,4rem); font-weight: 500; margin: .35em 0 .55em }
+.proposito em { font: 400 1.11em/1 Pinyon,cursive; margin-left: .08em }
+.proposito p + p { margin-top: 1rem }
+.proposito p:not(.sobre-marca,.referencia) { font-size: clamp(1.12rem,1.32vw,1.32rem); line-height: 1.6; text-wrap: pretty }
+.proposito .referencia { display: flex; gap: .85rem; align-items: center; color: var(--rosa); font: 600 1.4rem var(--titular); padding-top: .65rem }
+.referencia::before { content: ""; width: 2.8rem; height: 1px; background: currentColor }
+@media (max-width: 53em) {
+  .historia { grid-template-columns: minmax(0,1fr) }
+  .taller { height: clamp(14rem,60vw,25rem); object-position: 50% 60% }
+  .proposito { padding: clamp(1.3rem,5vw,2.75rem) }
+  .proposito h2 { font-size: clamp(2.25rem,8.8vw,3.25rem) }
+}
 @media (prefers-reduced-motion: no-preference) {
   .presentacion .icono, .encabezado-coleccion .icono { transition: transform .24s ease }
   .presentacion .boton:hover .icono, .encabezado-coleccion a:hover .icono { transform: translateX(.22rem) }
