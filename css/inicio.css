@@ -1,45 +1,47 @@
-/* Portada a sangre. El contenido mantiene la alineación de la cabecera. */
+/* El video ocupa la ventana. La cabecera y la colección mantienen el mismo ancho. */
 body:not(.lamina) .hoja:has(.en-inicio) { max-width: none }
 body:not(.lamina) :is(header, footer), .ancho { max-width: 97rem; margin-inline: auto }
 .en-inicio { padding: 0 0 3rem }
 .ancho { padding-inline: var(--margen) }
-.bienvenida { isolation: isolate; position: relative; background: #f4e8d9 }
-#portada, #portada img, .bienvenida::before {
+.bienvenida { isolation: isolate; position: relative; background: #40332d; color: white }
+#portada, .bienvenida::before {
   position: absolute; inset: 0; width: 100%; height: 100%; display: block;
 }
-#portada { z-index: -2 }
-#portada img { object-fit: cover; object-position: 50% 54% }
+#portada { z-index: -2; object-fit: cover; object-position: 47% center }
 .bienvenida::before {
   content: ""; z-index: -1;
-  background: linear-gradient(90deg, #fcf3e9a8, #faf0e58a 29%, transparent 54%);
+  background: linear-gradient(#1b100d77, #1e100b99 58%, #180d0a80);
 }
 .presentacion {
-  width: 44%; min-height: clamp(32.5rem, 39vw, 44rem); padding-block: clamp(3.3rem,4.6vw,5.5rem);
-  display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  min-height: clamp(31rem, 43vw, 46rem); padding-block: 4rem;
+  display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: center;
+  text-shadow: 0 2px 12px #1d0c0838;
 }
-.lema, .material { text-transform: uppercase; letter-spacing: .17em; color: #773c48; font-size: .79rem; line-height: 1.5 }
-.lema, .lema span:last-child { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem }
-.lema span:last-child::before { content: ""; width: 2.1rem; height: 1px; background: currentColor; opacity: .7 }
+.lema, .lema span:last-child { display: flex; align-items: center; gap: 1rem }
+.lema { text-transform: uppercase; letter-spacing: .2em; font-size: .82rem }
+.lema span:last-child::before { content: ""; width: 2rem; height: 1px; background: currentColor; opacity: .8 }
 .bienvenida h1 {
-  font-size: clamp(4.4rem, 6.65vw, 7.2rem); font-weight: 500; margin: .21em 0 .26em;
-  line-height: 1; letter-spacing: -.045em;
+  font-size: clamp(3.75rem, 8vw, 8.1rem); font-weight: 500; margin: .17em 0 .3em;
+  line-height: 1; letter-spacing: -.04em; text-wrap: balance;
 }
-.bienvenida em {
-  display: block; color: var(--rosa); font: 400 1.15em/.94 Pinyon, cursive;
-  letter-spacing: -.025em; padding: 0 .22em .07em .35em;
+.bienvenida em { margin-left: .1em; font: 400 1.14em/1 Pinyon, cursive; letter-spacing: -.025em }
+.oferta { font-size: clamp(1.17rem,1.47vw,1.44rem); max-width: 27em; text-wrap: balance; line-height: 1.5 }
+.presentacion .boton {
+  margin-top: 1.85rem; padding-inline: 1.8rem; min-height: 3.4rem;
+  color: var(--accion); background: white; border-color: white; text-shadow: none;
 }
-.oferta { font-size: clamp(1.1rem,1.36vw,1.38rem); max-width: 22em; color: #423631; text-wrap: pretty; line-height: 1.48 }
-.acciones-portada { margin-top: 1.7rem; display: flex; align-items: center; gap: 1.8rem; flex-wrap: wrap }
-.acciones-portada .boton { padding-inline: 1.75rem; min-height: 3.4rem }
-#ver-video {
-  background: none; display: flex; align-items: center; min-height: 3rem;
-  gap: .7rem; font-size: 1rem;
+.presentacion .boton:hover { background: #f5e8df; border-color: #f5e8df }
+.bienvenida :focus-visible { outline-color: white }
+#movimiento {
+  position: absolute; right: clamp(1rem,2.6vw,3rem); bottom: clamp(1rem,2.6vw,3rem);
+  width: 2.85rem; height: 2.85rem; border-radius: 50%; border: 1px solid #ffffffa8;
+  background: #22141040; display: grid; place-items: center;
 }
-#ver-video svg { width: 2.35rem; height: 2.35rem }
-#ver-video:hover { color: var(--rosa) }
+#movimiento:hover { background: #221410aa }
+#movimiento svg { fill: white; width: 1.25rem }
+#movimiento:not(.activo) .pausa, #movimiento.activo .reproducir { display: none }
 
-/* Una galería y un bloque de compra por artículo. */
-.coleccion { padding-block: clamp(2.5rem,4.3vw,4.5rem) clamp(3rem,5vw,5rem) }
+.coleccion { padding-block: clamp(2.5rem,4vw,4.5rem) clamp(3rem,5vw,5rem) }
 .encabezado-coleccion {
   display: flex; align-items: center; justify-content: space-between; gap: .7rem 1.5rem;
   flex-wrap: wrap; margin-bottom: clamp(1.6rem,2.35vw,2.6rem);
@@ -47,123 +49,24 @@ body:not(.lamina) :is(header, footer), .ancho { max-width: 97rem; margin-inline:
 .encabezado-coleccion h2 { font-size: clamp(2.55rem,3.65vw,3.9rem); font-weight: 500; letter-spacing: -.035em }
 .encabezado-coleccion a { color: var(--rosa); display: inline-flex; align-items: center; gap: .7rem; min-height: 2.8rem; text-decoration: none }
 .encabezado-coleccion a:hover { text-decoration: underline }
-#destacados { display: grid; gap: clamp(2rem,3.8vw,4rem) }
-.destacado {
-  display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: center;
-  background: var(--fondo); border: 1px solid #ebe0da;
-}
-.destacado .galeria {
-  display: grid; grid-template-columns: clamp(4.4rem,6.4vw,7rem) minmax(0,1fr);
-  padding: clamp(1rem,1.95vw,2rem) 0 clamp(1rem,1.95vw,2rem) clamp(1rem,1.95vw,2rem);
-  align-items: center; gap: clamp(.9rem,1.5vw,1.6rem);
-}
-.visual { position: relative; grid-column: 2; grid-row: 1 }
-.vista-grande { aspect-ratio: 4 / 5; position: relative; background: #f0e8de }
-.vista-grande img { position: absolute; inset: 0 }
-.vista-grande img[data-producto="2"] { object-position: 50% 45% }
-.vista-grande, #principal-foto { touch-action: pan-y pinch-zoom }
-.visual button {
-  position: absolute; top: 50%; transform: translateY(-50%); background: #fffffff0;
-  width: 2.85rem; height: 2.85rem; border-radius: 50%; display: grid; place-items: center;
-  box-shadow: 0 1px 7px #3a221a16;
-}
-.visual .anterior { left: .8rem }
-.visual .siguiente { right: .8rem }
-.visual button:hover { background: var(--accion); color: white }
-.destacado .miniaturas { grid-template-columns: 1fr; margin: 0; gap: 1rem }
-.destacado .miniaturas .foto { width: 100%; aspect-ratio: 4 / 5; height: auto; position: relative }
-.destacado .miniaturas img { position: absolute; inset: 0; object-fit: cover }
-.relato { padding: 2rem clamp(2rem,6.1vw,6rem) }
-.relato h3 { font-size: clamp(2.8rem,4.4vw,4.7rem); font-weight: 500; margin-block: .18em .23em; letter-spacing: -.03em }
-.relato .precio { font-size: clamp(1.25rem,1.55vw,1.6rem) }
-.resena {
-  font-size: clamp(1.1rem,1.32vw,1.32rem); color: #524642; max-width: 25em;
-  border-top: 1px solid var(--borde); padding-top: 1.35rem; margin-top: 1.35rem;
-}
-.relato .acciones { margin-top: 1.7rem; gap: 1rem 2rem }
-.relato .boton { min-width: 11rem; gap: .7rem }
-.relato .enlace { font-size: 1rem }
 @media (prefers-reduced-motion: no-preference) {
-  .visual button, #ver-video { transition: color .21s, background-color .21s }
-  .acciones-portada .boton .icono, .encabezado-coleccion .icono { transition: transform .24s ease }
-  .acciones-portada .boton:hover .icono, .encabezado-coleccion a:hover .icono { transform: translateX(.22rem) }
-}
-
-/* Diálogos nativos. Escape cierra y devuelve el foco al control de origen. */
-body:has(dialog[open]) { overflow: hidden }
-dialog {
-  position: fixed; margin: auto; padding: 0; width: min(32rem,94%); max-width: 94%; max-height: 91dvh;
-  border: 0; color: var(--texto); background: white; overscroll-behavior: contain;
-}
-dialog::backdrop { background: #211513aa }
-dialog > .fila { padding-block: 1rem; position: sticky; top: 0; background: inherit; z-index: 1 }
-.cerrar { font: 300 2rem/1 Questrial, sans-serif; width: 3rem; height: 3rem; background: transparent; color: inherit; display: grid; place-content: center }
-.cerrar:hover { color: var(--rosa) }
-#compra-rapida { padding: 0 clamp(1rem,3vw,2rem) 1.75rem }
-#compra-rapida h2 { font-size: 2.3rem }
-#formulario-rapido { display: grid; gap: 1.25rem }
-#formulario-rapido .boton.principal { width: 100% }
-#pelicula { width: min(64rem,94vw); color: white; background: #211b19 }
-#pelicula .fila { padding: .5rem .9rem .5rem 1.5rem }
-#pelicula video { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 74dvh; background: black }
-#pelicula .cerrar:hover { color: #f5d0ca }
-#pelicula :focus-visible { outline-color: white }
-.error-video { padding: 1rem }
-
-@media (min-width: 43.01em) and (max-width: 64em) {
-  .presentacion { width: 47%; min-height: 30rem; padding-block: 2.7rem }
-  .bienvenida h1 { font-size: 7.65vw }
-  #portada img { object-position: 44% center }
-  .bienvenida::before { background: linear-gradient(90deg,#fcf3e9eb 0%,#fcf3e9c9 43%,transparent 66%) }
-  .oferta { max-width: 93% }
-  .lema { font-size: .73rem; letter-spacing: .11em }
-  .acciones-portada { gap: 1.1rem }
-  .acciones-portada .boton { padding-inline: 1rem; gap: .55rem }
-  .relato { padding-inline: 2rem }
-  .destacado .galeria { display: flex; flex-direction: column; align-items: stretch }
-  .destacado .miniaturas { display: grid; grid-template-columns: repeat(3,4rem); justify-content: center }
-  .destacado .miniaturas .foto { aspect-ratio: 1 }
-  .relato .acciones { gap: 1rem }
-  .relato .boton { min-width: auto; padding-inline: 1rem }
+  .presentacion .icono, .encabezado-coleccion .icono { transition: transform .24s ease }
+  .presentacion .boton:hover .icono, .encabezado-coleccion a:hover .icono { transform: translateX(.22rem) }
 }
 @media (max-width: 43em) {
   .en-inicio { padding-bottom: 1.5rem }
-  .presentacion { min-height: 0; padding: 2.4rem 0 max(66vw,21rem); width: 100%; align-items: center; text-align: center }
-  #portada img { object-position: center 58% }
-  .bienvenida::before { background: linear-gradient(#fcf3e955, #fcf3e95e 39%, transparent 64%) }
-  .bienvenida h1 { font-size: clamp(2.95rem,11vw,4.6rem); line-height: 1.1; margin: .25em 0 .32em }
-  .bienvenida em { display: inline; padding: 0; font-size: 1.14em }
-  .lema { font-size: .72rem; letter-spacing: .12em; justify-content: center }
-  .oferta { font-size: 1.08rem; max-width: 22rem; text-wrap: balance }
-  .acciones-portada { margin-top: 1.25rem; gap: 1.25rem; justify-content: center }
-  .acciones-portada .boton { padding-inline: 1rem; gap: .7rem; font-size: 1rem; min-height: 3.1rem }
-  #ver-video { gap: .45rem }
-  #ver-video svg { width: 2rem; height: 2rem }
+  .presentacion { min-height: clamp(30rem, 62svh, 36rem); padding-block: 3.95rem }
+  .bienvenida h1 { font-size: clamp(3.55rem, 15vw, 5.2rem); margin: .33em 0 .46em }
+  .bienvenida em { margin-left: 0; display: block; line-height: .93 }
+  .lema, .lema span:last-child { font-size: .74rem; letter-spacing: .14em; gap: .7rem }
+  .oferta { font-size: 1.13rem; max-width: 21em }
+  .presentacion .boton { margin-top: 1.5rem; font-size: 1.04rem; min-height: 3.15rem }
   .coleccion { padding-block: 2rem 2.5rem }
   .encabezado-coleccion { gap: .1rem; margin-bottom: 1.3rem }
   .encabezado-coleccion h2 { font-size: 2.35rem }
   .encabezado-coleccion a { gap: .5rem; font-size: 1rem }
-  .destacado { display: block }
-  .destacado .galeria { display: flex; flex-direction: column; align-items: stretch; padding: 0 }
-  .vista-grande { aspect-ratio: 4 / 5 }
-  .visual button { width: 3rem; height: 3rem }
-  .destacado .miniaturas { grid-template-columns: repeat(3,4.2rem); justify-content: center }
-  .destacado .miniaturas .foto { aspect-ratio: 1 }
-  .material { font-size: .72rem; letter-spacing: .12em }
-  .relato { padding: 1.65rem 1.25rem 2rem }
-  .relato h3 { font-size: 2.65rem }
-  .relato .acciones { gap: 1rem; margin-top: 1.35rem }
-  .relato .boton { min-width: 0; width: auto; padding-inline: 1.1rem }
-  .resena { margin-top: 1rem; padding-top: 1rem }
-  #pelicula h2 { font-size: 1.55rem }
 }
 @media (max-width: 24em) {
-  .presentacion { padding-top: 2rem }
-  .bienvenida h1 { font-size: 10.6vw }
-  .lema, .lema span:last-child { font-size: .66rem; gap: .55rem }
-  .acciones-portada { gap: .8rem }
-  .acciones-portada .boton { padding-inline: .85rem }
-  .relato .acciones { gap: .6rem }
-  .relato .boton { gap: .4rem; padding-inline: .85rem }
-  #opciones { grid-template-columns: minmax(0, 1fr) }
+  .lema, .lema span:last-child { font-size: .68rem; gap: .5rem }
+  .lema span:last-child::before { width: 1.15rem }
 }

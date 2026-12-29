@@ -169,19 +169,19 @@ main > h1 { margin-bottom: 1.8rem }
 .aviso { background: var(--fondo); border-left: .19rem solid var(--rosa); padding: .8333rem 1.1667rem; text-align: left }
 
 /* Tienda y servicios */
-#lista { margin-top: 1.375rem; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(1rem,1.8vw,1.8rem); align-items: stretch }
+#lista { grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(1rem,1.8vw,1.8rem); align-items: stretch }
 #lista article, .servicios section { display: flex; flex-direction: column; gap: .45rem; min-width: 0 }
-#lista .foto { aspect-ratio: 1.17; margin-bottom: .56rem; width: 100% }
-#lista h2 { font-size: 1.77rem }
+#lista .foto { aspect-ratio: .92; width: 100% }
+#lista .nombre { font-size: 1.77rem }
 #lista .precio { margin-top: auto; padding-block: .3rem .48rem; font-size: 1.15rem; line-height: 1.25; color: var(--texto) }
-#lista .boton { min-height: 2.9rem; width: 100%; font-size: 1.04rem }
+#lista .boton { min-height: 3rem; padding-inline: .3rem; width: 100%; font-size: 1.04rem }
 .servicios { border-block: 1px solid var(--borde); padding-block: 2rem; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3rem; align-items: stretch }
 .servicios h3 { display: flex; align-items: center; gap: .7rem; margin-bottom: .25rem }
 .servicios .icono { color: var(--rosa); width: 1.5rem; height: 1.5rem }
 .servicios a { margin-top: auto; font-size: 1rem }
 @media (prefers-reduced-motion: no-preference) {
   #lista img, .boton { transition: transform .25s ease, background-color .2s, color .2s, border-color .2s }
-  #lista .foto:hover img { transform: scale(1.035) }
+  #lista .foto:hover img[data-vista="0"] { transform: scale(1.035) }
 }
 
 /* Encuadres de fotos y ampliaciones. Cada producto se identifica por su id del catálogo. */
@@ -289,7 +289,7 @@ details p { white-space: pre-line; margin-top: .8333rem; color: var(--secundario
   header nav a, footer a, .quitar, .servicios a, .envio-ficha a, .enlace { min-height: 3.1667rem }
   .carrito { min-width: 0; padding-inline: 1rem; gap: .375rem }
   #lista .foto { aspect-ratio: .91 }
-  #lista h2 { font-size: 1.55rem }
+  #lista .nombre { font-size: 1.55rem }
   #lista .precio { font-size: 1.05rem }
   .marca img { width: min(46vw, 12.5rem) }
   .lamina .hoja { --margen: 1rem; padding: 1.25rem .75rem }
@@ -336,4 +336,56 @@ details p { white-space: pre-line; margin-top: .8333rem; color: var(--secundario
   .carrito .icono { display: none }
   .linea { grid-template-columns: 3.5rem minmax(0,1fr); gap: .625rem }
   .linea .foto { height: 3.5rem }
+}
+
+/* Diálogos nativos. Escape cierra y devuelve el foco al control de origen. */
+body:has(dialog[open]) { overflow: hidden }
+dialog {
+  position: fixed; margin: auto; padding: 0; width: min(32rem,94%); max-width: 94%; max-height: 91dvh;
+  border: 0; color: var(--texto); background: white; overscroll-behavior: contain;
+}
+dialog::backdrop { background: #211513aa }
+dialog > .fila { padding-block: 1rem; position: sticky; top: 0; background: inherit; z-index: 1 }
+.cerrar { font: 300 2rem/1 Questrial, sans-serif; width: 3rem; height: 3rem; background: transparent; color: inherit; display: grid; place-content: center }
+.cerrar:hover { color: var(--rosa) }
+#compra-rapida { padding: 0 clamp(1rem,3vw,2rem) 1.75rem }
+#compra-rapida h2 { font-size: 2.3rem }
+#formulario-rapido { display: grid; gap: 1.25rem }
+#formulario-rapido .boton.principal { width: 100% }
+/* Tarjetas de Inicio y Productos. El control inferior cambia la vista de la foto. */
+#lista .galeria { position: relative; margin-bottom: .56rem }
+.vista-grande, #principal-foto { touch-action: pan-y pinch-zoom }
+.vista-grande { position: relative }
+.vista-grande img { position: absolute; inset: 0 }
+.visual button {
+  position: absolute; top: 50%; transform: translateY(-50%); background: #fffffff0;
+  width: 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center;
+  box-shadow: 0 1px 7px #3a221a16;
+}
+.visual .anterior { left: .55rem }
+.visual .siguiente { right: .55rem }
+.visual button:hover { background: var(--accion); color: white }
+@media (hover: hover) and (pointer: fine) {
+  #lista .galeria:not(:hover):not(:focus-within) .visual button { opacity: 0 }
+}
+#lista .miniaturas {
+  position: absolute; bottom: .6rem; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 0; margin: 0; background: #fffffff0; border-radius: 2rem;
+}
+.punto { height: 1.65rem; width: 1.65rem; background: transparent; display: grid; place-items: center }
+.punto::before { content: ""; width: .45rem; height: .45rem; border-radius: 50%; background: #aa9d97 }
+.punto[aria-pressed=true]::before { background: var(--accion); transform: scale(1.24) }
+#lista .punto:not(:focus-visible) { outline: none }
+.acciones-tarjeta { display: grid; grid-template-columns: minmax(0,1fr) 3rem; gap: .55rem }
+@media (max-width: 29em) {
+  .visual button { width: 2.2rem; height: 2.2rem }
+  .visual .anterior { left: .3rem }
+  .visual .siguiente { right: .3rem }
+  .acciones-tarjeta { gap: .35rem; grid-template-columns: minmax(0,1fr) 2.75rem }
+  #lista .boton { font-size: .94rem; padding-inline: .15rem }
+  #lista .extracto { font-size: .96rem; line-height: 1.4 }
+}
+@media (max-width: 24em) {
+  #opciones { grid-template-columns: minmax(0,1fr) }
+  .en-inicio #lista .detalles { font-size: .9rem; padding: .2rem }
 }

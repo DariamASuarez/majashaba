@@ -7,7 +7,7 @@ const tienda = {
   cita: 'Jeremías 29:11',
   propuesta: 'Lleva tu fe',
   caligrafia: 'contigo',
-  oferta: 'Ilustraciones y letras hechas a mano para compartir el mensaje de Jesús en tu día a día.',
+  oferta: 'Ilustraciones y letras hechas a mano para compartir mensajes de Jesús en tu día a día.',
   taller: { src: 'imagenes/taller.jpg', alt: 'Una diseñadora dibuja en una mesa de trabajo junto a la ventana' },
   moneda: 'COP',
   idioma: 'es-CO',
@@ -32,7 +32,7 @@ const tienda = {
   ],
   productos: [
     {
-      id: 1, nombre: 'Totebag', precio: 35000,
+      id: 1, categoria: 'Accesorios', nombre: 'Totebag', precio: 35000,
       breve: 'Pintada a mano en lienzo claro', material: 'Lienzo · 39 × 39 cm',
       beneficio: 'Elige una frase, un versículo o un dibujo. Diseñamos tu bolsa desde cero y la pintamos a mano con pintura textil.',
       descripcion: 'Una bolsa de lienzo claro de 39 × 39 cm para llevar libros y objetos de uso diario. Soporta hasta 5 kg e incluye una etiqueta de Majashaba.',
@@ -44,7 +44,7 @@ const tienda = {
       vistas: ['Pintura y flores', 'Letras sobre el lienzo']
     },
     {
-      id: 2, nombre: 'Cuadro', precio: 25000,
+      id: 2, categoria: 'Decoración', nombre: 'Cuadro', precio: 25000,
       breve: 'Marco en blanco, negro o dorado', material: 'Ilustración · 25 × 20 cm',
       beneficio: 'Decora tu hogar o regala un cuadro con una imagen o un mensaje que tenga un significado especial para ti.',
       descripcion: 'Creamos el diseño que imaginas para tu espacio. Puedes elegir un marco blanco, negro o dorado.',
@@ -57,7 +57,7 @@ const tienda = {
       vistas: ['Ilustración', 'Detalle del marco']
     },
     {
-      id: 3, nombre: 'Hoodie', precio: 55000, precioDesde: true,
+      id: 3, categoria: 'Ropa', nombre: 'Hoodie', precio: 55000, precioDesde: true,
       breve: 'Algodón perchado, con o sin capota', material: 'Algodón perchado',
       beneficio: 'Lleva un mensaje de Jesús en un hoodie de algodón perchado. Elige el color y consulta las tipografías que puedes personalizar.',
       descripcion: 'Elige uno de nuestros estampados o personaliza las letras de los diseños disponibles. La versión con capota tiene un costo adicional que debes confirmar antes de pagar.',
@@ -71,7 +71,7 @@ const tienda = {
       vistas: ['Estampado', 'Puño y tejido']
     },
     {
-      id: 4, nombre: 'Camisa', precio: 40000,
+      id: 4, categoria: 'Ropa', nombre: 'Camisa', precio: 40000,
       breve: 'Manga corta en algodón y poliéster', material: 'Manga corta · Algodón y poliéster',
       beneficio: 'Elige una camisa de manga corta con un mensaje de fe para compartir en tu día a día.',
       descripcion: 'Puedes escoger uno de nuestros estampados o personalizar la tipografía en algunos diseños. Hay variedad de tallas y colores.',

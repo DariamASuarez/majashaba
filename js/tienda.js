@@ -8,7 +8,9 @@
   const esCatalogo = document.body.dataset.pagina === 'productos';
   // La página de la tienda tiene su propia URL y una base común con Inicio.
   const local = location.protocol === 'file:';
-  const rutaInicio = (local ? 'index.html' : './') + location.search;
+  const comunes = new URLSearchParams(opciones);
+  for (const clave of ['categoria', 'min', 'max', 'orden']) comunes.delete(clave);
+  const rutaInicio = (local ? 'index.html' : './') + (comunes.size ? '?' + comunes : '');
   const rutaTienda = (local ? 'productos/index.html' : 'productos/') + location.search;
   const lamina = opciones.has('marco') && !opciones.has('tienda');
   document.body.classList.toggle('lamina', lamina);
@@ -59,7 +61,7 @@
     img.alt = recurso.alt;
     if (recurso.id) img.dataset.producto = recurso.id;
     if (caja.id === 'principal-foto') img.fetchPriority = 'high';
-    if (caja.id === 'taller' || caja.closest('.destacado')) {
+    if (caja.id === 'taller' || caja.closest('.tarjeta')) {
       img.loading = 'lazy';
       img.decoding = 'async';
     }
@@ -88,6 +90,8 @@
   prepararRutas(document);
   prepararRedes($('footer'));
   function plantilla(id, titulo, ruta, descripcion) {
+    cerrarPortada?.();
+    cerrarPortada = null;
     document.title = titulo + ' · ' + tienda.marca;
     $('#titulo-lamina').textContent = titulo;
     $('#ruta-lamina').textContent = ruta;
@@ -121,22 +125,81 @@
     principal.prepend(nav);
   }
 
+  let cerrarPortada;
   function inicio() {
-    if ($('#destacados', principal)) return;
+    if ($('#portada', principal)) return;
     plantilla('inicio', 'Inicio', '/', tienda.oferta);
-    prepararPelicula();
+    prepararPortada();
+    $('#lista').replaceChildren(...tarjetasDe(productos.slice(0, 4)));
+  }
+
+  function prepararPortada() {
+    const video = $('#portada');
+    const control = $('#movimiento');
+    const reducir = matchMedia('(prefers-reduced-motion: reduce)');
+    const fuente = [...video.querySelectorAll('source')].find(s => !s.media || matchMedia(s.media).matches);
+    video.poster = fuente.dataset.inicio;
+    let continuar = !reducir.matches;
+    let visible = true;
+    video.muted = true;
+    function estado() {
+      control.classList.toggle('activo', !video.paused);
+      control.setAttribute('aria-label', video.paused ? 'Reproducir video' : 'Pausar video');
+    }
+    function reproducir() {
+      if (!continuar || !visible || document.hidden) video.pause();
+      else if (video.paused) video.play().catch(estado);
+    }
+    control.onclick = () => {
+      continuar = video.paused;
+      reproducir();
+    };
+    video.onplay = video.onpause = estado;
+    // Algunas versiones de WebKit pausan el video al volver al primer fotograma.
+    video.onseeked = () => {
+      if (video.paused && video.currentTime < .15) reproducir();
+    };
+    video.onerror = () => { control.hidden = true; };
+    const observador = new IntersectionObserver(([entrada]) => {
+      visible = entrada.isIntersecting;
+      reproducir();
+    });
+    observador.observe(video);
+    function preferencia() {
+      continuar = !reducir.matches;
+      reproducir();
+    }
+    reducir.addEventListener('change', preferencia);
+    document.addEventListener('visibilitychange', reproducir);
+    cerrarPortada = () => {
+      continuar = false;
+      observador.disconnect();
+      reducir.removeEventListener('change', preferencia);
+      document.removeEventListener('visibilitychange', reproducir);
+      video.pause();
+    };
+  }
+
+  function catalogo() {
+    if ($('#filtros')) return;
+    plantilla('catalogo', 'Productos', '/productos/', 'Explora las prendas, cuadros y bolsos personalizados de Majashaba.');
+    iniciarFiltros(productos, tarjetasDe(productos));
+  }
+
+  function tarjetasDe(seleccion) {
     const compraRapida = $('#compra-rapida');
     $('.cerrar', compraRapida).onclick = () => compraRapida.close();
-    const destacados = productos.map(p => {
-      const tarjeta = componente('destacado');
-      $('.material', tarjeta).textContent = p.material || p.breve;
-      $('h3', tarjeta).textContent = p.nombre;
+    return seleccion.map(p => {
+      const tarjeta = componente('tarjeta-producto');
+      $('.nombre', tarjeta).textContent = p.nombre;
+      $('.extracto', tarjeta).textContent = esCatalogo ? p.beneficio : p.breve;
       $('.precio', tarjeta).textContent = (p.precioDesde ? 'Desde ' : '') + importe(p.precio) + ' COP';
-      $('.resena', tarjeta).textContent = p.beneficio;
-      const detalles = $('.enlace', tarjeta);
-      detalles.href = '#/producto-' + p.id;
-      detalles.setAttribute('aria-label', 'Ver detalles de ' + p.nombre);
-      const comprar = $('.boton', tarjeta);
+      const detalles = $('.detalles', tarjeta);
+      detalles.href = (esCatalogo ? rutaInicio : '') + '#/producto-' + p.id;
+      detalles.setAttribute('aria-label', 'Ver producto · ' + p.nombre);
+      const imagen = $('.vista-grande', tarjeta);
+      imagen.href = detalles.getAttribute('href');
+      const comprar = $('.comprar', tarjeta);
       comprar.setAttribute('aria-label', 'Comprar ' + p.nombre);
       comprar.onclick = () => {
         $('#titulo-compra').textContent = p.nombre;
@@ -147,41 +210,6 @@
       galeria(p, $('.galeria', tarjeta), true);
       return tarjeta;
     });
-    $('#destacados').replaceChildren(...destacados);
-  }
-  function prepararPelicula() {
-    const ventana = $('#pelicula');
-    const video = $('video', ventana);
-    const error = $('.error-video', ventana);
-    $('#ver-video').onclick = async () => {
-      ventana.showModal();
-      if (!video.src) video.src = $('a', error).href;
-      try { await video.play(); }
-      catch { if (video.error) error.hidden = false; }
-    };
-    $('.cerrar', ventana).onclick = () => ventana.close();
-    ventana.onclose = () => {
-      video.pause();
-      video.currentTime = 0;
-    };
-    video.onerror = () => { error.hidden = false; };
-  }
-  function catalogo() {
-    plantilla('catalogo', 'Productos', '/productos/', 'Explora las prendas, cuadros y bolsos personalizados de Majashaba.');
-    const tarjetas = productos.map(p => {
-      const item = componente('tarjeta-producto');
-      const imagen = $('.foto', item);
-      const ver = $('.boton', item);
-      imagen.href = ver.href = rutaInicio + '#/producto-' + p.id;
-      imagen.setAttribute('aria-label', 'Abrir ' + p.nombre);
-      ver.setAttribute('aria-label', 'Ver producto · ' + p.nombre);
-      foto(imagen, p, true);
-      $('h2', item).textContent = p.nombre;
-      $('.suave', item).textContent = p.breve;
-      $('.precio', item).textContent = (p.precioDesde ? 'Desde ' : '') + importe(p.precio);
-      return item;
-    });
-    $('#lista').replaceChildren(...tarjetas);
   }
   function contador(p, cantidad, alCambiar) {
     const caja = componente('selector-cantidad');
@@ -226,15 +254,17 @@
       [...miniaturas.children].forEach((el, i) => el.setAttribute('aria-pressed', String(i === actual)));
     }
     vistas.forEach((nombre, i) => {
-      const mini = boton('', 'foto', () => {
+      const mini = boton('', previa ? 'punto' : 'foto', () => {
         elegir(i);
         // WebKit no siempre enfoca el botón pulsado antes de usar las flechas.
         mini.focus({ preventScroll: true });
       });
       mini.setAttribute('aria-label', 'Mostrar ' + nombre.toLowerCase());
       miniaturas.append(mini);
-      foto(mini, p, previa);
-      vista(mini, i);
+      if (!previa) {
+        foto(mini, p);
+        vista(mini, i);
+      }
     });
     elegir(0);
     for (const [selector, paso] of [['.anterior', -1], ['.siguiente', 1]]) {
@@ -328,7 +358,8 @@
       }
       compra.guardarLinea({ id: p.id, preferencias, cantidad }, edicion);
       form.closest('dialog')?.close();
-      location.hash = '/carrito';
+      if (esCatalogo) location.href = new URL(rutaInicio + '#/carrito', document.baseURI).href;
+      else location.hash = '/carrito';
     };
   }
   function fila(nombre, valor) {
@@ -665,7 +696,7 @@
     if (actual.revision !== almacen.revision || actual.pedidos.length !== almacen.pedidos.length) {
       Object.assign(almacen, actual);
       actualizarCuenta();
-      if (!esCatalogo && !$('#destacados')) navegar(true);
+      if (!esCatalogo && !$('#portada')) navegar(true);
     }
   });
   window.addEventListener('hashchange', () => navegar());

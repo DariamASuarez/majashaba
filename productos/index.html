@@ -8,12 +8,14 @@
   <base href="../">
   <title>Productos · Majashaba</title>
   <link rel="icon" href="imagenes/marca.svg">
-  <link rel="stylesheet" href="css/estilos.css">
-  <script src="js/contenido.js" defer></script>
+  <link rel="stylesheet" href="css/estilos.css?v=6">
+  <link rel="stylesheet" href="css/catalogo.css">
+  <script src="js/contenido.js?v=6" defer></script>
   <script src="js/municipios.js" defer></script>
   <script src="js/envios.js" defer></script>
   <script src="js/compra.js" defer></script>
-  <script src="js/tienda.js" defer></script>
+  <script src="js/filtros.js" defer></script>
+  <script src="js/tienda.js?v=6" defer></script>
 </head>
 <body data-pagina="productos">
   <a href="#principal" class="salto">Saltar al contenido</a>
@@ -62,17 +64,108 @@
 
   <template id="catalogo">
     <h1>Nuestros productos</h1>
-    <div id="lista"></div>
+    <div class="barra-catalogo">
+      <button type="button" id="abrir-filtros" aria-haspopup="dialog" aria-controls="panel-movil">
+        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 7h4m5 0h9M3 17h10m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>
+        </svg>
+        Filtros<span id="activos"></span>
+      </button>
+      <span id="total" role="status" aria-atomic="true"></span>
+      <select id="orden" aria-label="Ordenar productos">
+        <option value="">Ordenar por</option>
+        <option value="asc">Menor precio</option>
+        <option value="desc">Mayor precio</option>
+      </select>
+    </div>
+    <div class="cuerpo-catalogo">
+      <aside id="lateral" aria-label="Filtros de productos">
+        <form id="filtros" autocomplete="off">
+          <div class="fila">
+            <h2 id="titulo-filtros">Filtros</h2>
+            <button type="button" class="cerrar" aria-label="Cerrar filtros">×</button>
+          </div>
+          <fieldset>
+            <legend>Categorías</legend>
+            <div id="categorias"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Precio <span>(COP)</span></legend>
+            <div class="rango">
+              <label>Desde<input name="min" inputmode="numeric" maxlength="13" placeholder="0" aria-describedby="error-rango"></label>
+              <label>Hasta<input name="max" inputmode="numeric" maxlength="13" aria-describedby="error-rango"></label>
+            </div>
+            <p role="alert" id="error-rango" hidden>El mínimo debe ser menor o igual al máximo.</p>
+          </fieldset>
+          <button type="button" class="limpiar">Limpiar filtros</button>
+          <button type="submit" id="ver-resultados" class="boton principal">Ver productos</button>
+        </form>
+      </aside>
+      <div class="resultados">
+        <div id="lista"></div>
+        <div id="sin-resultados" hidden>
+          <h2>Sin resultados</h2>
+          <p>Prueba otra categoría o cambia el rango de precios.</p>
+          <button type="button" class="limpiar">Limpiar filtros</button>
+        </div>
+      </div>
+    </div>
+    <dialog id="panel-movil" aria-labelledby="titulo-filtros"></dialog>
+    <dialog id="compra-rapida" aria-labelledby="titulo-compra">
+      <div class="fila">
+        <h2 id="titulo-compra"></h2>
+        <button type="button" class="cerrar" aria-label="Cerrar compra">×</button>
+      </div>
+      <div class="pila ficha">
+        <p id="precio-rapido" aria-live="polite"></p>
+        <div id="formulario-rapido"></div>
+        <p class="pequeno suave" data-campo="costo"></p>
+      </div>
+    </dialog>
   </template>
 
   <template id="tarjeta-producto">
-    <article>
-      <a class="foto"></a>
-      <h2>Producto</h2>
-      <p class="pequeno suave"></p>
+    <article class="tarjeta">
+      <div class="galeria" role="group">
+        <div class="visual">
+          <a class="foto vista-grande"></a>
+          <button type="button" class="anterior" aria-label="Vista anterior">
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+          </button>
+          <button type="button" class="siguiente" aria-label="Vista siguiente">
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+        <div class="miniaturas"></div>
+      </div>
+      <h2 class="nombre"></h2>
+      <p class="pequeno suave extracto"></p>
       <p class="precio"></p>
-      <a class="boton">Ver producto</a>
+      <div class="acciones-tarjeta">
+        <a class="boton detalles">Ver producto</a>
+        <button type="button" class="boton principal comprar" aria-haspopup="dialog" title="Compra rápida">
+          <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l1 14H3L4 7Zm4 2V6a4 4 0 0 1 8 0v3"/></svg>
+        </button>
+      </div>
     </article>
+  </template>
+
+  <template id="opciones-compra">
+    <form id="preferencias" class="pila" autocomplete="off">
+      <div id="opciones"></div>
+      <label>Diseño o frase <input type="text" name="idea" maxlength="140" aria-describedby="nota-opciones"></label>
+      <p class="pequeno suave" id="nota-opciones"></p>
+    </form>
+    <div id="cantidad">Cantidad</div>
+    <button type="submit" form="preferencias" class="boton principal" id="agregar">Añadir al carrito</button>
+  </template>
+
+  <template id="selector-cantidad">
+    <div class="contador" role="group">
+      <button class="boton" type="button" aria-label="Restar una unidad">−</button>
+      <output></output>
+      <button class="boton" type="button" aria-label="Sumar una unidad">+</button>
+    </div>
   </template>
 
 </body>
