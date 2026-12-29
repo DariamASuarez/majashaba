@@ -1,0 +1,366 @@
+/* Tipografías locales. Las licencias OFL se incluyen con los archivos. */
+@font-face {
+  font-family: Questrial;
+  src: url("../fuentes/questrial.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: Cormorant;
+  src: url("../fuentes/cormorantgaramond.woff2") format("woff2");
+  font-weight: 500 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: Pinyon;
+  src: url("../fuentes/pinyonscript.woff2") format("woff2");
+  font-display: swap;
+}
+:root {
+  font-size: clamp(.9375em, 1.02vw, 1em);
+  --texto: #241e1d;
+  --titular: Cormorant, Georgia, serif;
+  --rosa: #884353;
+  --secundario: #655d5a;
+  --fondo: #f9f6f3;
+  --borde: #dfd8d3;
+  --accion: #2c2222;
+  --margen: clamp(2rem,5vw,5.25rem);
+  --hueco: 1.1667rem;
+  --espacio: 1.3333rem;
+  --radio: .16rem;
+}
+* { box-sizing: border-box }
+body, h1, h2, h3, p { margin: 0 }
+body {
+  background: white;
+  color: var(--texto);
+  font: 1.09375rem/1.52 Questrial, Arial, Helvetica, sans-serif;
+  overflow-wrap: anywhere;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { font: 600 1em/1.12 var(--titular); letter-spacing: -.018em }
+h1 { font-size: clamp(2.3rem, 3.35vw, 3.5rem) }
+h2 { font-size: 1.95rem }
+h3 { font-size: 1.65rem }
+.pequeno, footer, .migas, .pasos, .barra { font-size: 1rem }
+.suave, .migas, .pasos { color: var(--secundario) }
+a, button { color: inherit; cursor: pointer; touch-action: manipulation }
+a, .quitar { text-decoration: underline; text-underline-offset: .22em; text-decoration-thickness: 1px }
+a:hover, .quitar:hover { color: var(--rosa); text-decoration-thickness: 2px }
+nav a, .enlace, .servicios a, .envio-ficha a, .quitar {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  width: fit-content;
+}
+:focus-visible { outline: 2px solid var(--texto); outline-offset: 4px }
+main:focus, #productos:focus { outline: 0 }
+.salto, .sr { position: absolute; clip-path: inset(50%); height: 1px; width: 1px; overflow: hidden }
+.salto:focus { clip-path: none; background: white; width: auto; height: auto; inset: 1rem auto auto 1rem; padding: .75rem; z-index: 2 }
+button, input, select {
+  font: inherit;
+  color: var(--texto);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: white;
+}
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.12rem;
+  border: 1px solid #796d69;
+  padding: .67rem 1.4rem; gap: 1.12rem;
+  border-radius: var(--radio);
+  text-align: center;
+  line-height: 1.25;
+  text-decoration: none;
+  max-width: 100%;
+  width: fit-content;
+}
+.boton:hover { color: white; background: var(--accion); border-color: var(--accion) }
+.boton.principal { color: white; background: var(--accion); border-color: var(--accion) }
+.boton.principal:hover { background: var(--rosa); border-color: var(--rosa) }
+.boton:active { box-shadow: inset 0 0 0 1px currentColor }
+.boton:disabled { cursor: default }
+label { display: flex; flex-direction: column; gap: .4167rem; min-width: 0 }
+input, select {
+  width: 100%;
+  min-height: 3.15rem;
+  border: 1px solid #95847c;
+  border-radius: var(--radio);
+  padding: .625rem .875rem;
+  font-size: 1.04rem;
+}
+input::placeholder { color: var(--secundario); opacity: 1 }
+input:focus, select:focus { border-color: var(--texto) }
+select {
+  appearance: none;
+  cursor: pointer;
+  background: white url("../imagenes/flecha.svg") right .3333rem center / .75rem .5rem no-repeat;
+  padding-right: 1.5rem;
+  text-overflow: ellipsis;
+}
+@media (forced-colors: active) { select { appearance: auto; background-image: none } }
+.icono { flex: 0 0 auto; width: 1.36rem; height: 1.36rem; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round }
+[hidden] { display: none !important }
+
+/* El marco solo se muestra en la lámina de referencia o con ?marco. */
+.hoja { max-width: 97rem; margin: 0 auto }
+.rotulo, .barra { display: none }
+.lamina .hoja { --margen: 2rem; max-width: 100rem; padding: 2.5rem 3.3333rem 2.3333rem }
+.lamina .rotulo {
+  display: flex; gap: 1rem; align-items: baseline; justify-content: space-between;
+  font-size: 2rem; line-height: 3.3333rem; margin-bottom: 1.5rem;
+}
+.rotulo span:last-child { color: var(--secundario); font-size: 1.0833rem; line-height: 1.4 }
+.lamina .ventana { border: 1px solid #bcbcbc; padding-inline: .0208rem }
+.lamina .barra {
+  display: flex; align-items: center; gap: 1.6667rem; background: var(--fondo);
+  color: var(--secundario); min-height: 2.9375rem; border-bottom: 1px solid var(--borde);
+  padding: .5rem 1.0625rem;
+}
+.barra span:last-child { margin-left: auto; white-space: nowrap }
+.puntos { display: flex; gap: .875rem }
+.puntos i { width: .375rem; height: .375rem; border-radius: 50%; background: currentColor }
+
+/* Cabecera, pie y componentes de maquetación */
+header, footer { display: flex; align-items: center; padding-inline: var(--margen); gap: 2.75rem }
+header { min-height: 5.875rem; padding-block: 1.25rem; border-bottom: 1px solid var(--borde) }
+.marca { margin-right: auto; text-decoration: none; min-width: 0 }
+.marca img { display: block; width: clamp(12.5rem,17vw,16rem); max-width: 100%; height: auto }
+header nav, footer nav, .acciones { display: flex; align-items: center; flex-wrap: wrap; gap: var(--espacio) }
+header nav { column-gap: 2.25rem }
+header nav a { text-decoration: none; color: var(--texto) }
+header nav a:is([aria-current],:hover) { text-decoration: underline; text-underline-offset: .43em; text-decoration-thickness: 1px }
+.carrito { gap: .43rem; min-height: 2.9rem; padding-inline: 1.1rem; white-space: nowrap; border-color: var(--texto) }
+.carrito .icono { margin-right: .18rem }
+footer { justify-content: space-between; min-height: 7rem; padding-block: 1.85rem; border-top: 1px solid var(--borde); gap: 1.5rem }
+footer .firma { font: 600 1.45rem var(--titular) }
+footer .firma span { color: var(--rosa) }
+footer .canales { display: flex; gap: 1.25rem; margin-top: .45rem }
+.canales a { display: flex; align-items: center; min-height: 2rem }
+footer nav { row-gap: .25rem }
+main { padding: 2.35rem var(--margen) 3rem }
+main > h1 { margin-bottom: 1.8rem }
+.dos, .servicios, #lista, .miniaturas { display: grid; align-items: start; gap: 2.65rem; grid-template-columns: repeat(2,minmax(0,1fr)) }
+.dos.desigual { grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap: 2.3333rem }
+.pila { display: flex; flex-direction: column; gap: var(--hueco); min-width: 0 }
+.fila { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-width: 0 }
+.fila > :last-child { text-align: right }
+.fila > label:last-child { text-align: left }
+.panel { border: 1px solid var(--borde); padding: 1.5625rem 1.5417rem }
+.foto {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--fondo); color: var(--secundario); text-decoration: none;
+  border: 0; text-align: center; padding: .5rem; overflow: hidden;
+}
+.foto:has(img) { padding: 0 }
+.foto img { display: block; width: 100%; height: 100%; object-fit: cover }
+.migas, .pasos { display: flex; align-items: center; flex-wrap: wrap; column-gap: .6667rem; margin-bottom: 1.5rem }
+.pasos { column-gap: 1.5rem; line-height: 1.5rem }
+.pasos [aria-current] { color: var(--texto); text-decoration: underline; text-underline-offset: .35em }
+.pasos a { min-height: 1.5rem; text-decoration: none }
+.pasos a:hover { text-decoration: underline }
+.aviso { background: var(--fondo); border-left: .19rem solid var(--rosa); padding: .8333rem 1.1667rem; text-align: left }
+
+/* Inicio. El fondo queda blanco y la paleta procede de las fotografías. */
+.bienvenida { align-items: center; gap: 2.4rem; grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr) }
+.bienvenida .pila { gap: 1.3rem; align-items: start; padding-block: .9rem }
+.lema { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; color: var(--rosa); font-size: .78rem; text-transform: uppercase; letter-spacing: .17em }
+.lema span:last-child { display: flex; align-items: center; gap: 1rem }
+.lema span:last-child::before { content: ""; width: 2.25rem; height: 1px; background: currentColor; opacity: .7 }
+.bienvenida h1 { font-weight: 500; font-size: clamp(3rem,4.85vw,4.9rem); letter-spacing: -.04em; line-height: 1.12 }
+.bienvenida em { font: 400 1.15em/.94 Pinyon, "Snell Roundhand", cursive; letter-spacing: -.025em; color: var(--rosa); padding-right: .16em }
+.oferta { color: #514845; max-width: 32em; text-wrap: pretty; font-size: 1.14rem }
+.bienvenida .boton { margin-top: .25rem }
+#portada { height: 100%; min-height: clamp(18rem,22vw,21.7rem); position: relative }
+#portada img { position: absolute; inset: 0; object-position: 50% 50% }
+.catalogo { margin-block: 2.65rem 3rem }
+#productos { font-size: clamp(2rem,2.65vw,2.65rem); font-weight: 500; scroll-margin-top: 1.4rem }
+#lista { margin-top: 1.375rem; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(1rem,1.8vw,1.8rem); align-items: stretch }
+#lista article, .servicios section { display: flex; flex-direction: column; gap: .45rem; min-width: 0 }
+#lista .foto { aspect-ratio: 1.17; margin-bottom: .56rem; width: 100% }
+#lista h3 { font-size: 1.77rem }
+#lista .precio { margin-top: auto; padding-block: .3rem .48rem; font-size: 1.15rem; line-height: 1.25; color: var(--texto) }
+#lista .boton { min-height: 2.9rem; width: 100%; font-size: 1.04rem }
+.servicios { border-block: 1px solid var(--borde); padding-block: 2rem; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3rem; align-items: stretch }
+.servicios h3 { display: flex; align-items: center; gap: .7rem; margin-bottom: .25rem }
+.servicios .icono { color: var(--rosa); width: 1.5rem; height: 1.5rem }
+.servicios a { margin-top: auto; font-size: 1rem }
+@media (prefers-reduced-motion: no-preference) {
+  #lista img, .boton, .bienvenida .icono { transition: transform .25s ease, background-color .2s, color .2s, border-color .2s }
+  #lista .foto:hover img { transform: scale(1.035) }
+  .bienvenida .boton:hover .icono { transform: translateX(.23rem) }
+}
+
+/* Encuadres de fotos y ampliaciones. Cada producto se identifica por su id del catálogo. */
+img[data-producto="1"] { object-position: 50% 64% }
+img[data-producto="2"] { object-position: 50% 28% }
+img[data-producto="3"] { object-position: 50% 51% }
+img[data-producto="4"] { object-position: 50% 49% }
+img[data-vista] { transform: scale(var(--aumento, 1)); transform-origin: var(--origen, center) }
+.miniaturas img[data-vista] { object-position: var(--origen, center) }
+[data-producto="1"][data-vista="1"] { --aumento: 1.8; --origen: 49% 70% }
+[data-producto="1"][data-vista="2"] { --aumento: 2.75; --origen: 61% 84% }
+[data-producto="2"][data-vista="1"] { --aumento: 1.85; --origen: 50% 40% }
+[data-producto="2"][data-vista="2"] { --aumento: 3; --origen: 79% 12% }
+[data-producto="3"][data-vista="1"] { --aumento: 1.65; --origen: 50% 44% }
+[data-producto="3"][data-vista="2"] { --aumento: 2.55; --origen: 15% 94% }
+[data-producto="4"][data-vista="1"] { --aumento: 1.7; --origen: 50% 45% }
+[data-producto="4"][data-vista="2"] { --aumento: 2.5; --origen: 50% 12% }
+
+/* Ficha, selección de opciones y ayuda */
+#principal-foto { height: clamp(26rem, 47vw, 41.5rem); background: var(--fondo) }
+#principal-foto img { object-fit: contain }
+.miniaturas { margin-top: 1rem; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .875rem }
+.miniaturas .foto { height: clamp(4.75rem,8vw,7.5rem); font-size: 1rem }
+.miniaturas button:first-child img { object-fit: contain }
+.miniaturas button[aria-pressed=true] { outline: 1px solid var(--rosa); outline-offset: 3px }
+.miniaturas button:focus-visible { outline: 2px solid var(--texto); outline-offset: 3px }
+.ficha .fila label { max-width: 49% }
+#selector { min-width: 9.1667rem; width: auto }
+#precio { font-size: 1.55rem }
+.ficha { gap: 1.02rem }
+#preferencias { gap: .875rem }
+#opciones { display: grid; gap: .875rem; grid-template-columns: repeat(2,minmax(0,1fr)) }
+#opciones label:only-child, #opciones label:first-child:nth-last-child(3) { grid-column: 1 / -1 }
+.opcion { display: block; font-size: .94rem; line-height: 1.42; margin-top: .2rem; overflow-wrap: anywhere }
+#taller { height: 14rem; margin-top: 1rem }
+#taller img { object-position: 50% 60% }
+.rellenar { text-decoration: underline; text-underline-offset: .2em; background: transparent; min-height: 2rem }
+#metodo { margin-bottom: .4rem }
+.contactos { display: grid; gap: .6rem }
+.contactos a { display: flex; flex-wrap: wrap; gap: .2rem .6rem; min-height: 2.5rem; align-items: center; width: fit-content; text-decoration: none }
+.contactos a > span { text-decoration: underline; text-underline-offset: .2rem }
+#consulta .boton { width: 100% }
+#respuesta { padding: .85rem; background: var(--fondo) }
+/* Cantidades y resumen de compra */
+.contador { display: inline-flex; align-items: center; vertical-align: middle }
+#cantidad .contador { display: flex; margin-top: .5833rem }
+.contador .boton { min-height: 3rem; width: 3rem; padding-inline: .25rem }
+.contador output { min-width: 2.6667rem; padding-inline: .25rem; text-align: center }
+.ficha > .boton, aside > .boton { width: 100% }
+.envio-ficha { display: grid; gap: .5833rem }
+details { border-bottom: 1px solid var(--borde); padding-block: .848rem }
+details + details { margin-top: var(--hueco) }
+summary { cursor: pointer; width: 100%; word-spacing: normal }
+summary::marker { font-size: .96em }
+summary:hover { text-decoration: underline; text-underline-offset: .2em }
+details p { white-space: pre-line; margin-top: .8333rem; color: var(--secundario) }
+.linea { display: grid; gap: var(--hueco); grid-template-columns: 6.3333rem minmax(0,1fr); padding-bottom: 1.3333rem; margin-bottom: var(--hueco); border-bottom: 1px solid var(--borde) }
+.linea .foto { height: 6.4167rem; font-size: 1rem }
+.linea .pila { gap: .5rem }
+.vacio { margin-bottom: var(--hueco) }
+.resumen { background: var(--fondo); padding-block: 1.5rem }
+.resumen hr, #detalle hr { width: 100%; margin: .375rem 0; border: none; border-top: 1px solid var(--borde) }
+.resumen .fila, #detalle .fila { align-items: start }
+.resumen .fila > :last-child, #detalle .fila > :last-child { max-width: 60%; flex-shrink: 0; font-variant-numeric: tabular-nums }
+.pedido { max-width: 51.6667rem; margin-inline: auto }
+.estado { padding-bottom: .125rem; width: 4rem; height: 4rem; border: 1px solid var(--borde); border-radius: 50%; display: grid; place-items: center; font-size: 2.1667rem; font-style: italic }
+
+/* Reordenar sin ocultar apartados en pantallas estrechas. */
+@media (max-width: 75em) {
+  .lamina .hoja { padding: 2rem }
+  #lista { gap: 1rem }
+  .dos.desigual { gap: 1.5rem }
+  footer { flex-wrap: wrap; gap: 1.25rem }
+  .panel { padding: 1.25rem }
+}
+@media (max-width: 64em) {
+  :root { --margen: 1.5rem }
+  .lamina .hoja { padding: 1.3333rem }
+  #lista { row-gap: 2rem }
+  header { gap: 1.25rem }
+  .linea { grid-template-columns: 5rem minmax(0,1fr); gap: .75rem }
+  .linea .foto { height: 5rem }
+  .fila { gap: .6667rem }
+  #selector { min-width: 0 }
+  .linea .fila:first-child { flex-wrap: wrap; gap: 0 .875rem }
+}
+@media (max-width: 53em) {
+  .dos, .dos.desigual { grid-template-columns: minmax(0,1fr); gap: 2rem }
+  .bienvenida { gap: 1.5rem; grid-template-columns: 1fr }
+  .bienvenida .pila { gap: 1rem; padding: 0 }
+  .bienvenida h1 { font-size: clamp(2.55rem,10.9vw,4.1rem) }
+  #lista { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  #principal-foto { height: min(111vw, 36rem) }
+  .lamina .hoja { --margen: 1.3rem }
+  .oferta { max-width: 35rem }
+  main { padding-block: 1.65rem 2rem }
+  header nav { gap: 1rem }
+  #portada { min-height: 0; height: clamp(10.5rem,52vw,18rem) }
+  .miniaturas .foto { height: clamp(4rem,13vw,5.3333rem) }
+  .catalogo { margin-block: 2rem }
+  .servicios { gap: 1rem }
+  .linea { grid-template-columns: 6rem minmax(0,1fr); gap: 1rem }
+  .linea .foto { height: 6.4167rem }
+  .lamina .rotulo { font-size: 1.6rem; line-height: 1.2; margin-bottom: 1.25rem }
+  .rotulo span:last-child { font-size: .95rem; text-align: right }
+}
+@media (max-width: 43em) {
+  :root { --margen: 1.25rem; --espacio: 1rem }
+  header { display: grid; grid-template-columns: 1fr auto; gap: .6667rem 1rem; padding-block: 1rem .5rem }
+  header nav { grid-column: 1/-1; grid-row: 2; justify-content: space-between; gap: .5rem }
+  header nav a, footer a, .quitar, .servicios a, .envio-ficha a, .enlace { min-height: 3.1667rem }
+  .carrito { min-width: 0; padding-inline: 1rem; gap: .375rem }
+  #lista .foto { aspect-ratio: .91 }
+  #lista h3 { font-size: 1.55rem }
+  #lista .precio { font-size: 1.05rem }
+  .lema { gap: .7rem; font-size: .72rem; letter-spacing: .12em }
+  .lema span:last-child { gap: .7rem }
+  .lema span:last-child::before { width: 1.65rem }
+  .oferta { font-size: 1.075rem }
+  .bienvenida .boton { margin-top: 0 }
+  .marca img { width: min(46vw, 12.5rem) }
+  .lamina .hoja { --margen: 1rem; padding: 1.25rem .75rem }
+  .ficha #selector { min-width: 7.6rem }
+  .carrito .icono { width: 1.2rem; margin-right: 0 }
+  #lista .boton { padding-inline: .25rem }
+  .servicios { grid-template-columns: minmax(0,1fr); gap: 1.5rem; padding-block: 1.5rem }
+  .servicios section { gap: .4167rem }
+  .lamina .rotulo { align-items: flex-start; flex-direction: column-reverse; gap: .3333rem; margin-bottom: 1rem }
+  .lamina .barra { gap: .75rem; padding-inline: .75rem }
+  .puntos { gap: .375rem }
+  .puntos i { width: .3333rem; height: .3333rem }
+  .pasos { column-gap: .875rem; margin-bottom: 1.25rem }
+  .pasos a { min-height: 2rem }
+  .migas { margin-bottom: 1rem }
+  .linea { grid-template-columns: 4rem minmax(0,1fr); gap: .75rem }
+  .linea .foto { height: 4rem }
+  .linea .fila { flex-wrap: wrap; gap: .25rem .5rem }
+  .linea .fila:first-child { align-items: baseline }
+  .linea .fila:first-child > span { font-size: 1rem; color: var(--secundario) }
+  .linea .contador .boton { min-height: 3.1667rem; width: 3.1667rem }
+  .linea .contador output { min-width: 2rem }
+  .panel { padding: 1rem }
+  .acciones .boton { width: 100% }
+  .ficha h1 { font-size: 1.9167rem }
+  h1 { font-size: 2rem }
+  #precio { font-size: 1.5rem }
+  .ficha .fila label { max-width: 48% }
+  .ficha select { padding-left: .5rem }
+  footer { flex-direction: column; align-items: flex-start }
+  footer nav { flex-direction: column; align-items: start; gap: 0 }
+  .aviso { padding: .875rem 1rem }
+}
+@media (max-width: 24em) {
+  :root { --margen: 1rem }
+  .lamina .hoja { padding-inline: .5rem }
+  header { gap: .5rem }
+  .carrito { padding-inline: .625rem }
+  .lamina .barra { gap: .5rem; font-size: .9286rem }
+  .pasos { column-gap: .625rem }
+  #lista { column-gap: .75rem }
+  .ficha .fila { flex-wrap: wrap }
+  .ficha .fila label { max-width: none; width: 100% }
+  .carrito .icono { display: none }
+  .bienvenida h1 { font-size: 11vw }
+  .lema { letter-spacing: .08em; font-size: .69rem }
+  .linea { grid-template-columns: 3.5rem minmax(0,1fr); gap: .625rem }
+  .linea .foto { height: 3.5rem }
+}

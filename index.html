@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Tienda cristiana Majashaba. Totebags, cuadros, hoodies y camisas con mensajes de fe y diseños personalizados en Colombia.">
+  <title>Majashaba · Tienda cristiana</title>
+  <link rel="icon" href="imagenes/marca.svg">
+  <link rel="stylesheet" href="css/estilos.css">
+  <script src="js/contenido.js" defer></script>
+  <script src="js/municipios.js" defer></script>
+  <script src="js/envios.js" defer></script>
+  <script src="js/compra.js" defer></script>
+  <script src="js/tienda.js" defer></script>
+</head>
+<body>
+  <a href="#principal" class="salto">Saltar al contenido</a>
+  <div class="hoja">
+    <div class="rotulo" aria-hidden="true">
+      <span id="titulo-lamina">Inicio</span><span>ECOMMERCE · WIREFRAME</span>
+    </div>
+    <div class="ventana">
+      <div class="barra" aria-hidden="true">
+        <span class="puntos"><i></i><i></i><i></i></span>
+        <span id="ruta-lamina">/</span><span>Vista previa</span>
+      </div>
+      <header>
+        <a class="marca" href="#/" aria-label="Majashaba, inicio">
+          <img src="imagenes/majashaba.png" alt="MAJASHABA" width="780" height="104">
+        </a>
+        <nav aria-label="Navegación principal">
+          <a href="#/">Inicio</a>
+          <a href="#/productos">Productos</a>
+          <a href="#/ayuda">Ayuda</a>
+        </nav>
+        <a class="boton carrito" href="#/carrito">
+          <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.8 7.5h14.4L20.5 21h-17zM8.4 9.25V6a3.6 3.6 0 0 1 7.2 0v3.25"/></svg>
+          Carrito <span id="cuenta" aria-live="polite" aria-atomic="true">(0)</span>
+        </a>
+      </header>
+      <main id="principal" tabindex="-1">
+        <noscript>Activa JavaScript para recorrer la tienda y probar el carrito.</noscript>
+      </main>
+      <footer>
+        <div>
+          <p class="firma">Majashaba <span>·</span> Jeremías 29:11</p>
+          <p class="suave canales"><a data-red="whatsapp">WhatsApp</a><a data-red="instagram">Instagram</a></p>
+        </div>
+        <nav aria-label="Enlaces de ayuda">
+          <a href="#/ayuda/envios">Envíos</a>
+          <a href="#/ayuda/cambios">Cambios y devoluciones</a>
+          <a href="#/ayuda/privacidad">Privacidad</a>
+          <a href="#/ayuda/terminos">Términos de compra</a>
+          <a href="#/ayuda/contacto">Contacto y pedido</a>
+        </nav>
+      </footer>
+    </div>
+  </div>
+  <div class="sr" id="anuncio" role="status"></div>
+
+  <!-- Cada ruta activa una sola plantilla dentro de main. -->
+  <template id="inicio">
+    <section class="dos bienvenida">
+      <div class="pila">
+        <p class="lema"><span data-campo="lema"></span><span data-campo="cita"></span></p>
+        <h1><span data-campo="propuesta">Majashaba</span> <em data-campo="caligrafia"></em></h1>
+        <p class="oferta" data-campo="oferta"></p>
+        <a href="#/productos" class="boton principal">Ver los productos
+          <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h18m-7-7 7 7-7 7"/></svg>
+        </a>
+      </div>
+      <div class="foto" id="portada"></div>
+    </section>
+    <section class="catalogo" aria-labelledby="productos">
+      <h2 id="productos" tabindex="-1">Nuestros productos</h2>
+      <div id="lista"></div>
+    </section>
+    <div class="servicios">
+      <section>
+        <h3><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 18V5h13v13H8m-3 0H1.5m13-9H19l3.5 4v5H21m-3.5 0h-3m2.5-5h5"/><circle cx="6.5" cy="18" r="2.25"/><circle cx="19" cy="18" r="2.25"/></svg>Entrega</h3>
+        <p class="pequeno suave" data-campo="entrega"></p>
+        <a href="#/ayuda/envios">Consultar envíos</a>
+      </section>
+      <section>
+        <h3><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="1.5"/><path d="M2 10h20M6 15h4"/></svg>Medios de pago</h3>
+        <p class="pequeno suave" data-campo="medios"></p>
+        <a href="#/ayuda/terminos">Consultar condiciones</a>
+      </section>
+      <section>
+        <h3><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-12.5 8.3L3 21l1.2-5A9 9 0 1 1 21 12Z"/><path d="M8 10h8m-8 4h5"/></svg>Cambios y atención</h3>
+        <p class="pequeno suave" data-campo="cambios"></p>
+        <a href="#/ayuda/cambios">Consultar política</a>
+      </section>
+    </div>
+  </template>
+
+  <!-- Componentes repetidos. El JavaScript solo rellena las copias. -->
+  <template id="tarjeta-producto">
+    <article>
+      <a class="foto"></a>
+      <h3>Producto</h3>
+      <p class="pequeno suave"></p>
+      <p class="precio"></p>
+      <a class="boton">Ver producto</a>
+    </article>
+  </template>
+
+  <template id="selector-cantidad">
+    <div class="contador" role="group">
+      <button class="boton" type="button" aria-label="Restar una unidad">−</button>
+      <output></output>
+      <button class="boton" type="button" aria-label="Sumar una unidad">+</button>
+    </div>
+  </template>
+
+  <template id="linea-carrito">
+    <article class="linea">
+      <a class="foto"></a>
+      <div class="pila">
+        <div class="fila"><a class="enlace"></a><span></span></div>
+        <p class="pequeno suave" hidden></p>
+        <div class="fila"><button class="quitar" type="button">Eliminar</button></div>
+      </div>
+    </article>
+  </template>
+
+  <template id="producto">
+    <nav class="migas" aria-label="Ruta">
+      <a href="#/">Inicio</a> / <span id="actual" aria-current="page"></span>
+    </nav>
+    <div class="dos desigual">
+      <section class="galeria" aria-label="Fotografías del producto">
+        <div id="principal-foto" class="foto" aria-live="polite"></div>
+        <div class="miniaturas"></div>
+      </section>
+      <section class="pila ficha" aria-labelledby="nombre-producto">
+        <div class="fila">
+          <h1 id="nombre-producto">Ficha de producto</h1>
+          <label><span class="pequeno">Ficha</span><select id="selector"></select></label>
+        </div>
+        <p id="beneficio"></p>
+        <p id="precio" aria-live="polite"></p>
+        <p id="anticipacion" class="pequeno suave"></p>
+        <form id="preferencias" class="pila" autocomplete="off">
+          <div id="opciones"></div>
+          <label>Diseño o frase <input type="text" name="idea" maxlength="140" aria-describedby="nota-opciones"></label>
+          <p class="pequeno suave" id="nota-opciones"></p>
+        </form>
+        <div id="cantidad">Cantidad</div>
+        <button type="submit" form="preferencias" class="boton principal" id="agregar">Añadir al carrito</button>
+        <div class="envio-ficha pequeno">
+          <p data-campo="costo"></p>
+          <p data-campo="plazo"></p>
+          <a data-red="whatsapp" id="consultar-diseno">Consultar diseño por WhatsApp</a>
+          <a href="#/ayuda/cambios">Cambios y devoluciones</a>
+        </div>
+        <div class="acordeon">
+          <details open><summary>Descripción y beneficios</summary><p id="descripcion"></p></details>
+          <details><summary>Especificaciones y uso</summary><p id="uso"></p></details>
+          <details><summary>Envío y cambios</summary><p data-campo="envioCambios"></p></details>
+        </div>
+      </section>
+    </div>
+  </template>
+
+  <template id="carrito">
+    <h1>Tu carrito</h1>
+    <div class="dos desigual">
+      <div>
+        <div id="lineas"></div>
+        <a href="#/productos" class="boton">Seguir comprando</a>
+      </div>
+      <aside class="pila" aria-label="Resumen del carrito">
+        <div class="panel resumen pila"></div>
+        <a class="boton principal" href="#/datos">Continuar con la compra</a>
+        <p class="pequeno suave">Puedes probar la compra sin crear una cuenta.</p>
+      </aside>
+    </div>
+  </template>
+
+  <template id="datos">
+    <h1>Datos y envío</h1>
+    <form class="dos desigual" id="formulario" autocomplete="off">
+      <div class="pila">
+        <section class="panel pila">
+          <h2>Datos de entrega</h2>
+          <p class="aviso pequeno" id="modo-prueba">Simulación de compra. Usa datos ficticios. La información se mantiene en esta pestaña.</p>
+          <label>Nombre y apellido<input type="text" name="nombre" required maxlength="80" aria-describedby="modo-prueba"></label>
+          <label>Correo de la compra<input type="email" name="correo" required maxlength="150" placeholder="compra@example.com"></label>
+          <label>Dirección de entrega<input type="text" name="direccion" required maxlength="120"></label>
+          <label>Ciudad o municipio<input type="text" name="ciudad" required maxlength="60" list="destinos" aria-describedby="metodo pista-ciudad"></label>
+          <span class="sr" id="pista-ciudad">Escribe al menos dos letras para ver sugerencias. Si se repite el nombre, indica el departamento.</span>
+          <datalist id="destinos"></datalist>
+        </section>
+        <section class="panel pila">
+          <h2>Envío</h2>
+          <div class="metodo" aria-live="polite">
+            <p id="metodo"></p>
+            <p id="plazo-envio" class="pequeno suave"></p>
+          </div>
+          <p class="pequeno" data-campo="plazo"></p>
+        </section>
+      </div>
+      <aside class="pila" aria-label="Resumen con envío">
+        <div class="panel resumen pila"></div>
+        <button class="boton principal" type="submit">Continuar al pago</button>
+        <a class="enlace" href="#/carrito">Volver al carrito</a>
+      </aside>
+    </form>
+  </template>
+
+  <template id="pago">
+    <h1>Revisar y pagar</h1>
+    <div class="dos desigual">
+      <div class="pila">
+        <section class="panel pila">
+          <h2>Datos de entrega</h2>
+          <p id="destinatario"></p>
+          <p id="forma-envio" class="pequeno suave"></p>
+          <a class="boton" href="#/datos" id="editar-entrega">Editar datos</a>
+        </section>
+        <section class="panel pila">
+          <h2>Pago anticipado</h2>
+          <p data-campo="medios"></p>
+          <div class="aviso">Antes de pagar, confirma por WhatsApp la disponibilidad, el diseño y el valor del envío. Si elegiste un hoodie con capota, pide también el precio del adicional.</div>
+          <a class="enlace" data-red="whatsapp">Consultar medios de pago</a>
+          <p class="pequeno suave">Esta página solo simula el pago. No ingreses datos bancarios.</p>
+        </section>
+      </div>
+      <aside class="pila" aria-label="Resumen del pago">
+        <div class="panel resumen pila"></div>
+        <label>Resultado de ejemplo
+          <select id="resultado">
+            <option value="aprobado">Aprobado</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="fallido">Fallido</option>
+          </select>
+        </label>
+        <button type="button" class="boton principal" id="pagar" aria-describedby="simulacion">Simular pago</button>
+        <p class="pequeno suave" id="simulacion">El simulador usa el precio base de los productos. No realiza cobros ni envía pedidos.</p>
+      </aside>
+    </div>
+  </template>
+
+  <template id="pedido">
+    <div class="pedido pila">
+      <span class="estado" aria-hidden="true"></span>
+      <h1>Estado del pedido</h1>
+      <p id="confirmacion"></p>
+      <p id="aviso" class="aviso"></p>
+      <section id="detalle" class="panel pila"></section>
+      <div class="acciones">
+        <a id="accion-pedido" class="boton principal" href="#/ayuda/pedido">Consultar mi pedido</a>
+        <a class="boton" href="#/">Volver a la tienda</a>
+      </div>
+      <a href="#/ayuda/contacto" class="enlace">Necesito ayuda con mi pedido</a>
+    </div>
+  </template>
+
+  <template id="ayuda">
+    <h1>¿En qué podemos ayudarte?</h1>
+    <div class="dos">
+      <section class="pila">
+        <h2>Antes y después de comprar</h2>
+        <div class="acordeon">
+          <details id="envios"><summary>Envíos y entregas</summary><p data-campo="politicaEnvios"></p></details>
+          <details id="personalizar"><summary>¿Cómo personalizo mi pedido?</summary><p data-campo="proceso"></p><div class="foto" id="taller"></div></details>
+          <details id="cambios"><summary>Cambios y devoluciones</summary><p data-campo="politicaCambios"></p></details>
+          <details id="terminos"><summary>Términos de compra</summary><p data-campo="terminos"></p></details>
+          <details id="privacidad"><summary>Privacidad y datos personales</summary><p data-campo="privacidad"></p></details>
+        </div>
+      </section>
+      <div class="pila">
+        <section id="contacto" class="panel pila" tabindex="-1">
+          <h2>Contacto</h2>
+          <p data-campo="contacto"></p>
+          <div class="contactos">
+            <a data-red="whatsapp">WhatsApp <span data-campo="telefono"></span></a>
+            <a data-red="instagram">Instagram <span>@<span data-campo="instagram"></span></span></a>
+          </div>
+        </section>
+        <form id="consulta" class="panel pila" autocomplete="off">
+          <h2>Consulta tu pedido</h2>
+          <label>Número de pedido<input type="text" name="referencia" placeholder="DEMO-…" required maxlength="40"></label>
+          <label>Correo de la compra<input type="email" name="correo" placeholder="compra@example.com" required maxlength="150"></label>
+          <p class="pequeno suave">Usa el número y el correo de un pedido de prueba de esta pestaña.</p>
+          <button class="boton principal" type="submit">Consultar mi pedido</button>
+          <p id="respuesta" class="pequeno" role="status" hidden></p>
+        </form>
+      </div>
+    </div>
+  </template>
+</body>
+</html>

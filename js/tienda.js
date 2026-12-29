@@ -1,0 +1,554 @@
+'use strict';
+
+(() => {
+  const $ = (selector, padre = document) => padre.querySelector(selector);
+  const principal = $('#principal');
+  const opciones = new URLSearchParams(location.search);
+  const ejemplo = opciones.has('ejemplo');
+  const lamina = opciones.has('marco') && !opciones.has('tienda');
+  document.body.classList.toggle('lamina', lamina);
+
+  const { productos } = tienda;
+  const compra = crearCompra(ejemplo, location.pathname);
+  const { almacen, porId, datosPrueba, estados, conTexto } = compra;
+  const navegacion = document.querySelectorAll('header nav a, .carrito');
+  const cuenta = $('#cuenta');
+  const moneda = new Intl.NumberFormat(tienda.idioma, {
+    style: 'currency', currency: tienda.moneda, maximumFractionDigits: 0
+  });
+  const importe = monto => moneda.format(monto);
+  const redes = {
+    whatsapp: 'https://wa.me/' + tienda.whatsapp,
+    instagram: 'https://www.instagram.com/' + tienda.instagram + '/'
+  };
+
+  function actualizarCuenta() {
+    const total = almacen.carrito.reduce((n, item) => n + item.cantidad, 0);
+    const texto = '(' + total + ')';
+    if (cuenta.textContent !== texto) cuenta.textContent = texto;
+  }
+  function componente(id) {
+    return document.getElementById(id).content.firstElementChild.cloneNode(true);
+  }
+  function nodo(tipo, texto, clase) {
+    const el = document.createElement(tipo);
+    if (texto != null) el.textContent = texto;
+    if (clase) el.className = clase;
+    return el;
+  }
+  function enlace(destino, texto, clase) {
+    const a = nodo('a', texto, clase);
+    a.href = '#/' + destino;
+    return a;
+  }
+  function boton(texto, clase, alPulsar) {
+    const b = nodo('button', texto, clase);
+    b.type = 'button';
+    b.addEventListener('click', alPulsar);
+    return b;
+  }
+  // La ficha usa la imagen original. Las tarjetas prueban antes la vista ligera.
+  function foto(caja, recurso, previa = false) {
+    const img = nodo('img');
+    img.alt = recurso.alt;
+    if (recurso.id) img.dataset.producto = recurso.id;
+    if (caja.id === 'portada' || caja.id === 'principal-foto') img.fetchPriority = 'high';
+    if (caja.id === 'taller') img.loading = 'lazy';
+    const original = recurso.imagen || recurso.src;
+    const versionLigera = previa && recurso.miniatura;
+    img.addEventListener('error', () => {
+      if (img.getAttribute('src') !== original) img.src = original;
+      else caja.textContent = recurso.alt;
+    });
+    img.src = versionLigera || original;
+    caja.replaceChildren(img);
+  }
+  function prepararRedes(raiz) {
+    raiz.querySelectorAll('[data-red]').forEach(el => {
+      el.href = redes[el.dataset.red];
+      el.target = '_blank';
+      el.rel = 'noopener noreferrer';
+    });
+  }
+  prepararRedes($('footer'));
+  function plantilla(id, titulo, ruta, descripcion) {
+    document.title = titulo + ' · ' + tienda.marca;
+    $('#titulo-lamina').textContent = titulo;
+    $('#ruta-lamina').textContent = ruta;
+    $('meta[name="description"]').content = descripcion || titulo + ' en Majashaba. Tienda cristiana de diseños personalizados en Colombia.';
+    const vista = document.getElementById(id).content.cloneNode(true);
+    vista.querySelectorAll('[data-campo]').forEach(el => { el.textContent = tienda[el.dataset.campo]; });
+    prepararRedes(vista);
+    principal.replaceChildren(vista);
+    marcarNavegacion(id);
+    actualizarCuenta();
+  }
+  function marcarNavegacion(id) {
+    const actual = id === 'producto' || location.hash === '#/productos' ? 'productos' : id === 'inicio' ? '' : id;
+    navegacion.forEach(a => {
+      if (a.hash === '#/' + actual) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  function pasos(indice, permitirEdicion = true) {
+    const nav = nodo('nav', null, 'pasos');
+    nav.setAttribute('aria-label', 'Pasos de la compra');
+    ['Datos y envío', 'Pago', 'Pedido'].forEach((nombre, i) => {
+      if (i) nav.append(nodo('span', '/'));
+      const paso = i === 0 && indice === 1 && permitirEdicion ? enlace('datos', nombre) : nodo('span', nombre);
+      if (i === indice) paso.setAttribute('aria-current', 'step');
+      nav.append(paso);
+    });
+    principal.prepend(nav);
+  }
+
+  function inicio() {
+    // Inicio y Productos comparten portada, tarjetas e imágenes.
+    if ($('#lista', principal)) {
+      marcarNavegacion('inicio');
+      return;
+    }
+    plantilla('inicio', 'Inicio', '/', tienda.oferta);
+    foto($('#portada'), tienda.portada);
+    const tarjetas = productos.map(p => {
+      const item = componente('tarjeta-producto');
+      const imagen = $('.foto', item);
+      const ver = $('.boton', item);
+      imagen.href = ver.href = '#/producto-' + p.id;
+      imagen.setAttribute('aria-label', 'Abrir ' + p.nombre);
+      ver.setAttribute('aria-label', 'Ver producto · ' + p.nombre);
+      foto(imagen, p, true);
+      $('h3', item).textContent = p.nombre;
+      $('.suave', item).textContent = p.breve;
+      $('.precio', item).textContent = (p.precioDesde ? 'Desde ' : '') + importe(p.precio);
+      return item;
+    });
+    $('#lista').replaceChildren(...tarjetas);
+  }
+  function contador(p, cantidad, alCambiar) {
+    const caja = componente('selector-cantidad');
+    caja.setAttribute('aria-label', 'Cantidad de ' + p.nombre);
+    const valor = $('output', caja);
+    valor.value = cantidad;
+    const [menos, mas] = caja.querySelectorAll('button');
+    menos.addEventListener('click', () => cambiar(-1));
+    mas.addEventListener('click', () => cambiar(1));
+    menos.setAttribute('aria-label', 'Restar una unidad de ' + p.nombre);
+    mas.setAttribute('aria-label', 'Sumar una unidad de ' + p.nombre);
+    function cambiar(delta) {
+      if (cantidad + delta < 1) return;
+      cantidad += delta;
+      valor.value = cantidad;
+      menos.setAttribute('aria-disabled', String(cantidad === 1));
+      alCambiar(cantidad);
+    }
+    menos.setAttribute('aria-disabled', String(cantidad === 1));
+    return caja;
+  }
+  function galeria(p) {
+    const imagen = $('#principal-foto');
+    const miniaturas = $('.miniaturas');
+    const vistas = ['Vista completa', ...p.vistas];
+    foto(imagen, p);
+    function vista(caja, indice) {
+      const nombre = vistas[indice];
+      const img = $('img', caja);
+      if (!img) return;
+      img.dataset.vista = indice;
+      img.alt = indice === 0 ? p.alt : nombre + ' · ' + p.nombre;
+    }
+    vistas.forEach((nombre, i) => {
+      const mini = boton('', 'foto', () => {
+        vista(imagen, i);
+        for (const el of miniaturas.children) el.setAttribute('aria-pressed', String(el === mini));
+      });
+      mini.setAttribute('aria-label', 'Mostrar ' + nombre.toLowerCase());
+      mini.setAttribute('aria-pressed', String(i === 0));
+      foto(mini, p);
+      vista(mini, i);
+      miniaturas.append(mini);
+    });
+  }
+
+  function producto(p, edicion) {
+    plantilla('producto', p.nombre, '/producto-' + p.id, p.beneficio);
+    $('#actual').textContent = $('h1').textContent = p.nombre;
+    const selector = $('#selector');
+    productos.forEach(item => selector.add(new Option(item.nombre, item.id, false, p === item)));
+    selector.onchange = () => { location.hash = '/producto-' + selector.value; };
+    for (const campo of ['beneficio', 'anticipacion', 'descripcion', 'uso']) {
+      $('#' + campo).textContent = p[campo];
+    }
+    galeria(p);
+    const form = $('#preferencias');
+    const campos = [...(p.opciones || [])];
+    if (p.prenda) campos.push({nombre:'talla', etiqueta:'Talla', pista:'Tu talla'}, {nombre:'color', etiqueta:'Color', pista:'Color deseado'});
+    $('#opciones').hidden = campos.length === 0;
+    for (const campo of campos) {
+      const label = nodo('label', campo.etiqueta);
+      const control = nodo(campo.valores ? 'select' : 'input');
+      control.name = campo.nombre;
+      if (campo.valores) campo.valores.forEach(v => control.add(new Option(v, v)));
+      else {
+        control.type = 'text';
+        control.maxLength = campo.nombre === 'talla' ? 14 : 32;
+        control.placeholder = campo.pista;
+        control.required = true;
+        control.pattern = '.*\\S.*';
+        control.setAttribute('aria-describedby', 'nota-opciones');
+        const mensaje = campo.nombre === 'talla' ? 'Escribe tu talla.' : 'Escribe el color que deseas.';
+        control.oninvalid = () => control.setCustomValidity(mensaje);
+        control.oninput = () => control.setCustomValidity(conTexto(control.value) ? '' : mensaje);
+      }
+      label.append(control);
+      $('#opciones').append(label);
+    }
+    form.elements.idea.placeholder = p.ejemplo;
+    if (edicion) {
+      for (const [campo, valor] of Object.entries(edicion.preferencias)) {
+        if (form.elements[campo]) form.elements[campo].value = valor;
+      }
+      $('#agregar').textContent = 'Guardar cambios';
+    }
+    function actualizarPrecio() {
+      const capota = form.elements.capota?.value === 'Con capota';
+      $('#precio').textContent = (capota ? 'Desde ' : '') + importe(p.precio) + ' COP';
+      $('#nota-opciones').textContent = capota ? 'La capota tiene un costo adicional por cotizar. Confirma la talla y el color por WhatsApp.' :
+        p.prenda ? 'Confirma la talla, el color y la tipografía por WhatsApp antes de comprar.' :
+        'Si prefieres el diseño de la foto, deja el campo en blanco.';
+    }
+    if (form.elements.capota) form.elements.capota.onchange = actualizarPrecio;
+    actualizarPrecio();
+    let cantidad = edicion?.cantidad || 1;
+    $('#cantidad').append(contador(p, cantidad, n => { cantidad = n; }));
+    form.onsubmit = e => {
+      e.preventDefault();
+      $('#agregar').disabled = true;
+      const preferencias = {};
+      for (const [campo, valor] of new FormData(form)) {
+        if (valor.trim()) preferencias[campo] = valor.trim();
+      }
+      compra.guardarLinea({ id: p.id, preferencias, cantidad }, edicion);
+      location.hash = '/carrito';
+    };
+  }
+  function fila(nombre, valor) {
+    const linea = nodo('div', null, 'fila');
+    linea.append(nodo('span', nombre), nodo('span', valor));
+    return linea;
+  }
+  function especificaciones({preferencias: pref}) {
+    return [pref.marco && 'Marco ' + pref.marco.toLowerCase(), pref.capota,
+      pref.talla && 'Talla ' + pref.talla, pref.color, pref.idea && '«' + pref.idea + '»'].filter(Boolean).join(' · ');
+  }
+  function desglose(caja, carrito) {
+    for (const linea of carrito) {
+      const p = linea.precio == null ? porId(linea.id) : linea;
+      const detalle = fila(p.nombre + ' × ' + linea.cantidad, importe(p.precio * linea.cantidad));
+      detalle.dataset.articulo = '';
+      const texto = especificaciones(linea);
+      if (texto) detalle.firstChild.append(nodo('small', texto, 'opcion suave'));
+      caja.append(detalle);
+    }
+  }
+  // El brief no fija las tarifas de transporte ni el recargo por capota.
+  function sumaProductos(lineas) {
+    return lineas.reduce((suma, item) => suma + (item.precio ?? porId(item.id).precio) * item.cantidad, 0);
+  }
+  function totales(caja, carrito, envio) {
+    const base = sumaProductos(carrito);
+    const capota = carrito.some(l => l.preferencias.capota === 'Con capota');
+    const subtotal = fila('Subtotal', importe(base));
+    const total = fila('Total de productos', importe(base) + ' COP');
+    subtotal.lastElementChild.dataset.subtotal = '';
+    total.lastElementChild.dataset.total = '';
+    total.setAttribute('aria-live', 'polite');
+    total.setAttribute('aria-atomic', 'true');
+    caja.append(nodo('hr'), subtotal);
+    if (capota) caja.append(fila('Capota', 'Por cotizar'));
+    const entrega = fila('Envío', textoEnvio(envio));
+    entrega.lastElementChild.dataset.envio = '';
+    caja.append(entrega,
+      nodo('hr'), total,
+      nodo('p', capota ? 'No incluye el envío ni el adicional por capota.' : 'El envío se cotiza y se paga aparte.', 'pequeno suave'));
+    return base;
+  }
+  function textoEnvio(envio) {
+    return envio ? envio.nombre + ' · Por cotizar' : 'Según destino';
+  }
+  function resumen(envio, lineas = almacen.carrito) {
+    const caja = $('.resumen');
+    caja.replaceChildren(nodo('h2', 'Resumen de compra'));
+    desglose(caja, lineas);
+    return totales(caja, lineas, envio);
+  }
+  // Una pulsación de cantidad modifica solo los textos que dependen de esa línea.
+  function actualizarImportes(item) {
+    const caja = $('.resumen');
+    const p = porId(item.id);
+    const indice = almacen.carrito.indexOf(item);
+    const filaProducto = caja.querySelectorAll('[data-articulo]')[indice];
+    filaProducto.firstElementChild.firstChild.nodeValue = p.nombre + ' × ' + item.cantidad;
+    filaProducto.lastElementChild.textContent = importe(p.precio * item.cantidad);
+    const base = importe(sumaProductos(almacen.carrito));
+    $('[data-subtotal]', caja).textContent = base;
+    $('[data-total]', caja).textContent = base + ' COP';
+  }
+
+  function carrito() {
+    plantilla('carrito', 'Carrito de compras', '/carrito');
+    const lista = $('#lineas');
+    if (!almacen.carrito.length) {
+      lista.append(nodo('p', 'Tu carrito está vacío.', 'vacio'));
+      $('aside').remove();
+      return;
+    }
+    for (const item of almacen.carrito) {
+      const p = porId(item.id);
+      const linea = componente('linea-carrito');
+      const imagen = $('.foto', linea);
+      const editar = $('.enlace', linea);
+      const quitar = $('.quitar', linea);
+      const detalle = $('p', linea);
+      foto(imagen, p, true);
+      imagen.href = editar.href = '#/producto-' + item.id + '/editar/' + item.uid;
+      imagen.setAttribute('aria-label', 'Editar ' + p.nombre);
+      editar.textContent = p.nombre;
+      $('.fila span', linea).textContent = importe(p.precio);
+      detalle.textContent = especificaciones(item);
+      detalle.hidden = !detalle.textContent;
+      quitar.setAttribute('aria-label', 'Eliminar ' + p.nombre);
+      quitar.addEventListener('click', () => {
+        const foco = linea.nextElementSibling || linea.previousElementSibling;
+        compra.eliminar(item);
+        linea.remove();
+        if (almacen.carrito.length) {
+          actualizarCuenta();
+          resumen();
+          $('.quitar', foco).focus();
+        } else {
+          carrito();
+          $('#lineas + a').focus();
+        }
+        $('#anuncio').textContent = p.nombre + ' eliminado del carrito.';
+      });
+      quitar.before(contador(p, item.cantidad, n => {
+        item.cantidad = n;
+        compra.guardarCarrito();
+        actualizarCuenta();
+        actualizarImportes(item);
+      }));
+      lista.append(linea);
+    }
+    resumen();
+  }
+
+  function datos() {
+    plantilla('datos', 'Datos y envío', '/datos');
+    pasos(0);
+    const form = $('#formulario');
+    const ciudad = form.elements.ciudad;
+    const lista = $('#destinos');
+    resumen();
+    const importeEnvio = $('[data-envio]', form);
+    const metodo = $('#metodo');
+    const plazo = $('#plazo-envio');
+    const ambiguo = 'Hay varios municipios con ese nombre. Elige uno con su departamento.';
+    const desconocido = 'Escribe un municipio de Colombia o elige una opción de la lista.';
+    function mostrarEnvio() {
+      const destino = envios.ciudadPara(ciudad.value);
+      const envio = envios.metodo(destino);
+      const titulo = envio?.nombre || (destino === null ? ambiguo : 'Escribe tu ciudad para ver el método de entrega.');
+      if (metodo.textContent === titulo) return;
+      metodo.textContent = titulo;
+      plazo.textContent = envio?.detalle || tienda.costo;
+      const importeActual = textoEnvio(envio);
+      if (importeEnvio.textContent !== importeActual) importeEnvio.textContent = importeActual;
+    }
+    function completar(valores) {
+      lista.replaceChildren();
+      Object.entries(valores).forEach(([campo, valor]) => {
+        if (!form.elements.namedItem(campo)) return;
+        form.elements[campo].value = valor;
+        form.elements[campo].setCustomValidity('');
+      });
+      mostrarEnvio();
+    }
+    $('#modo-prueba').append(' ', boton('Usar datos de ejemplo', 'rellenar', () => completar(datosPrueba)));
+    completar(almacen.datos || {});
+    form.oninput = e => {
+      e.target.setCustomValidity('');
+      if (e.target === ciudad) {
+        const opciones = envios.sugerir(ciudad.value);
+        if (opciones.length !== lista.childElementCount ||
+          opciones.some((nombre, i) => lista.children[i].value !== nombre)) {
+          lista.replaceChildren(...opciones.map(nombre => new Option(nombre, nombre)));
+        }
+        mostrarEnvio();
+      }
+    };
+    form.onsubmit = e => {
+      e.preventDefault();
+      const valores = Object.fromEntries(new FormData(form));
+      const destino = envios.ciudadPara(valores.ciudad);
+      for (const campo in valores) {
+        valores[campo] = valores[campo].trim();
+        if (!valores[campo] || (campo === 'ciudad' && !destino)) {
+          form.elements[campo].setCustomValidity(campo === 'ciudad' ? (destino === null ? ambiguo : desconocido) : 'Escribe un valor válido para este campo.');
+          form.elements[campo].reportValidity();
+          return;
+        }
+      }
+      valores.ciudad = destino;
+      compra.guardarDatos(valores);
+      location.hash = '/pago';
+    };
+  }
+
+  function pago(reintento = null) {
+    plantilla('pago', 'Pasarela de pago', reintento ? '/pago/' + reintento.referencia : '/pago');
+    pasos(1, !reintento);
+    const d = reintento ? reintento.datos : almacen.datos;
+    const lineas = reintento ? reintento.carrito : almacen.carrito;
+    const envio = envios.metodo(d.ciudad);
+    $('#destinatario').textContent = d.nombre + ' · ' + d.direccion + ', ' + d.ciudad;
+    $('#forma-envio').textContent = envio.nombre + '. ' + envio.detalle;
+    if (reintento) {
+      const volver = $('#editar-entrega');
+      volver.textContent = 'Volver al pedido';
+      volver.href = '#/pedido/' + reintento.referencia;
+      $('h1').textContent = 'Revisar pago';
+      $('#simulacion').textContent = 'Reintento del pedido ' + reintento.referencia +
+        ' con sus productos y datos originales. Esta simulación no realiza cobros.';
+    }
+    $('#pagar').textContent = 'Simular pago de ' + importe(resumen(envio, lineas));
+    $('#pagar').onclick = e => {
+      e.currentTarget.disabled = true;
+      const orden = compra.pagar(reintento, $('#resultado').value);
+      location.hash = '/pedido/' + orden.referencia;
+    };
+  }
+
+  function pedido(ref, reintentar = false) {
+    const orden = compra.buscarPedido(ref);
+    if (!orden) return ayuda('pedido', 'No encontramos este pedido en la sesión. Revisa la referencia y el correo.');
+    const { resultado, referencia } = orden;
+    if (reintentar && resultado === 'fallido') return pago(orden);
+    const [signo, titulo] = estados[resultado];
+    plantilla('pedido', 'Pedido · pago ' + resultado, '/pedido/' + referencia);
+    pasos(2);
+    const envio = envios.metodo(orden.datos.ciudad);
+    $('.estado').textContent = signo;
+    $('h1').textContent = titulo;
+    $('#confirmacion').textContent = 'Pedido de prueba ' + referencia;
+    if (resultado === 'aprobado') {
+      $('#aviso').textContent = 'Simulación aprobada. Consulta el pedido con la referencia y el correo de prueba en esta pestaña. No se realizó ningún cobro ni se envió un correo.';
+    } else if (resultado === 'pendiente') {
+      $('#aviso').textContent = 'Este ejemplo queda pendiente de confirmación. Puedes consultar su estado sin repetir el pago.';
+    } else {
+      $('#aviso').textContent = 'Al reintentar el pago se mantienen el importe y los datos de este pedido.';
+      $('#accion-pedido').textContent = 'Revisar pago';
+      $('#accion-pedido').href = '#/pago/reintentar/' + referencia;
+    }
+    const caja = $('#detalle');
+    caja.append(nodo('h2', 'Detalle del pedido'));
+    desglose(caja, orden.carrito);
+    caja.append(fila('Destino', orden.datos.ciudad));
+    totales(caja, orden.carrito, envio);
+    if (resultado !== 'fallido') $('#accion-pedido').href = '#/ayuda/pedido/' + referencia;
+  }
+
+  function ayuda(seccion, mensaje = '', referencia = '') {
+    plantilla('ayuda', 'Ayuda y políticas', '/ayuda');
+    const detalle = Array.from(document.querySelectorAll('details')).find(item => item.id === seccion);
+    (detalle || $('#envios')).open = true;
+    const form = $('#consulta');
+    const accion = $('button', form);
+    const respuesta = $('#respuesta');
+    const personalizar = $('#personalizar');
+    function mostrarTaller() {
+      if (!personalizar.open) return;
+      foto($('#taller', personalizar), tienda.taller);
+      personalizar.removeEventListener('toggle', mostrarTaller);
+    }
+    personalizar.addEventListener('toggle', mostrarTaller);
+    mostrarTaller();
+    const coincide = almacen.pedidos.find(item => item.referencia === referencia);
+    if (coincide) {
+      form.elements.referencia.value = coincide.referencia;
+      form.elements.correo.value = coincide.datos.correo;
+    }
+    form.oninput = () => { respuesta.hidden = true; };
+    form.onsubmit = e => {
+      e.preventDefault();
+      const ref = form.elements.referencia.value.trim().toUpperCase();
+      const correo = form.elements.correo.value.trim().toLowerCase();
+      const orden = almacen.pedidos.find(p => p.referencia === ref && p.datos.correo.toLowerCase() === correo);
+      respuesta.hidden = false;
+      if (orden) {
+        respuesta.replaceChildren('Pedido ' + ref + ' · Pago ' + orden.resultado + '. ',
+          enlace('pedido/' + ref, 'Ver detalle del pedido', 'enlace'));
+      } else {
+        respuesta.textContent = 'No encontramos esa combinación en esta pestaña. Revisa el número y el correo de prueba.';
+      }
+    };
+    if (mensaje) {
+      respuesta.hidden = false;
+      respuesta.textContent = mensaje;
+    }
+    if (seccion === 'pedido') return coincide ? accion : form.elements.referencia;
+    if (seccion === 'contacto') return $('#contacto');
+    if (detalle) return $('summary', detalle);
+  }
+
+  function navegar(inicial = false) {
+    const [ruta, seccion, ref] = location.hash.slice(2).split('/');
+    const ficha = /^producto-([1-9]\d*)$/.exec(ruta);
+    const requiereCarrito = ruta === 'datos' || ruta === 'pago';
+    let foco;
+    if (ficha && porId(Number(ficha[1]))) {
+      const p = porId(Number(ficha[1]));
+      const editar = seccion === 'editar';
+      const linea = editar && almacen.carrito.find(item => item.id === p.id && item.uid === ref);
+      if (editar && !linea) {
+        history.replaceState(null, '', '#/carrito');
+        carrito();
+        const aviso = nodo('p', 'Este enlace de edición ya no está disponible. Revisa los artículos del carrito.', 'aviso');
+        aviso.setAttribute('role', 'status');
+        $('h1', principal).after(aviso);
+      } else producto(p, linea);
+    }
+    else if (ruta === 'pago' && seccion === 'reintentar') foco = pedido(ref, true);
+    else if (ruta === 'carrito' || (requiereCarrito && !almacen.carrito.length)) carrito();
+    else if (ruta === 'datos' || (ruta === 'pago' && !almacen.datos)) datos();
+    else if (ruta === 'pago') pago();
+    else if (ruta === 'pedido') foco = pedido(seccion);
+    else if (ruta === 'ayuda') foco = ayuda(seccion, '', ref);
+    else {
+      inicio();
+      if (ruta === 'productos') foco = $('#productos');
+    }
+    if (foco) {
+      foco.focus({ preventScroll: true });
+      foco.scrollIntoView({ block: ruta === 'productos' ? 'start' : 'center' });
+    } else {
+      if (!inicial) principal.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+  }
+
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a');
+    if (!a || !a.getAttribute('href')?.startsWith('#') || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.hash === '#principal') {
+      e.preventDefault();
+      principal.focus();
+      principal.scrollIntoView();
+    } else if (a.hash === location.hash) {
+      e.preventDefault();
+      navegar();
+    }
+  });
+  window.addEventListener('hashchange', () => navegar());
+  navegar(true);
+})();
